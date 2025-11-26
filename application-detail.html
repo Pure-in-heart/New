@@ -1,0 +1,439 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}Application Details - Admin Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+    .application-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 2rem;
+        border-radius: 10px;
+        margin-bottom: 2rem;
+    }
+    .applicant-avatar-large {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.5rem;
+        font-weight: bold;
+        border: 3px solid white;
+    }
+    .document-badge {
+        cursor: pointer;
+    }
+    .status-timeline {
+        border-left: 2px solid #e9ecef;
+        padding-left: 2rem;
+        margin-left: 1rem;
+    }
+    .timeline-item {
+        position: relative;
+        margin-bottom: 1.5rem;
+    }
+    .timeline-item::before {
+        content: '';
+        position: absolute;
+        left: -2.4rem;
+        top: 0.5rem;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: #667eea;
+        border: 2px solid white;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Application Header -->
+<div class="application-header">
+    <div class="row align-items-center">
+        <div class="col-md-8">
+            <div class="d-flex align-items-center">
+                <div class="applicant-avatar-large me-4">
+                    {{ application.user_name[0] }}{{ application.user_surname[0] }}
+                </div>
+                <div>
+                    <h1 class="h3 mb-2">{{ application.user_name }} {{ application.user_surname }}</h1>
+                    <p class="mb-1">{{ application.user_email }}</p>
+                    <p class="mb-0">
+                        Applied for <strong>{{ application.program_name }}</strong> on 
+                        {{ application.applied_at.strftime('%B %d, %Y') }}
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 text-md-end">
+            <div class="btn-group">
+                <a href="/admin/applications" class="btn btn-light">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Applications
+                </a>
+                <button class="btn btn-outline-light" onclick="reviewApplication({{ application.id }})">
+                    <i class="fas fa-edit me-2"></i>Review
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Application Details -->
+    <div class="col-lg-8">
+        <!-- Application Information -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-info-circle me-2"></i>Application Information
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <strong>Program:</strong><br>
+                            {{ application.program_name }}
+                        </div>
+                        <div class="mb-3">
+                            <strong>Category:</strong><br>
+                            {{ application.program_category }}
+                        </div>
+                        <div class="mb-3">
+                            <strong>Duration:</strong><br>
+                            {{ application.program_duration }}
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <strong>Application ID:</strong><br>
+                            <code>APP-{{ application.id }}</code>
+                        </div>
+                        <div class="mb-3">
+                            <strong>Applied Date:</strong><br>
+                            {{ application.applied_at.strftime('%Y-%m-%d %H:%M:%S') }}
+                        </div>
+                        <div class="mb-3">
+                            <strong>Current Status:</strong><br>
+                            <span class="badge 
+                                {% if application.status == 'Approved' %}bg-success
+                                {% elif application.status == 'Rejected' %}bg-danger
+                                {% elif application.status == 'Under Review' %}bg-warning
+                                {% else %}bg-secondary{% endif %}">
+                                {{ application.status }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Application Responses -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-comment-alt me-2"></i>Application Responses
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if application.motivation %}
+                <div class="mb-4">
+                    <h6>Motivation for Applying</h6>
+                    <p class="mb-0">{{ application.motivation }}</p>
+                </div>
+                {% endif %}
+                
+                {% if application.experience %}
+                <div class="mb-4">
+                    <h6>Relevant Experience</h6>
+                    <p class="mb-0">{{ application.experience }}</p>
+                </div>
+                {% endif %}
+                
+                {% if application.expectations %}
+                <div class="mb-4">
+                    <h6>Program Expectations</h6>
+                    <p class="mb-0">{{ application.expectations }}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Supporting Documents -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-file-upload me-2"></i>Supporting Documents
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if application.documents %}
+                <div class="row">
+                    {% for document in application.documents %}
+                    <div class="col-md-6 mb-3">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <i class="fas fa-file-pdf text-danger me-2"></i>
+                                        <strong>{{ document.filename }}</strong>
+                                        <br>
+                                        <small class="text-muted">{{ document.size }} • {{ document.type }}</small>
+                                    </div>
+                                    <button class="btn btn-outline-primary btn-sm" 
+                                            onclick="viewDocument('{{ document.url }}')">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-file-alt fa-3x text-muted mb-3"></i>
+                    <p class="text-muted">No supporting documents uploaded</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Applicant Information & Actions -->
+    <div class="col-lg-4">
+        <!-- Applicant Profile -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-user me-2"></i>Applicant Profile
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <strong>Full Name:</strong><br>
+                    {{ application.user_name }} {{ application.user_surname }}
+                </div>
+                <div class="mb-3">
+                    <strong>Email:</strong><br>
+                    {{ application.user_email }}
+                </div>
+                <div class="mb-3">
+                    <strong>Location:</strong><br>
+                    {{ application.user_location or 'Not specified' }}
+                </div>
+                <div class="mb-3">
+                    <strong>Age:</strong><br>
+                    {{ application.user_age or 'Not specified' }}
+                </div>
+                <div class="mb-3">
+                    <strong>Employment Status:</strong><br>
+                    {{ application.user_employment_status or 'Not specified' }}
+                </div>
+                <div class="mb-3">
+                    <strong>Qualifications:</strong><br>
+                    {{ (application.user_qualifications or 'Not specified')[:50] }}{% if application.user_qualifications and application.user_qualifications|length > 50 %}...{% endif %}
+                </div>
+                <div>
+                    <strong>Skills:</strong><br>
+                    {{ (application.user_skills or 'Not specified')[:50] }}{% if application.user_skills and application.user_skills|length > 50 %}...{% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Application Actions -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-bolt me-2"></i>Quick Actions
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <button class="btn btn-success" onclick="updateStatus({{ application.id }}, 'Approved')">
+                        <i class="fas fa-check me-2"></i>Approve Application
+                    </button>
+                    <button class="btn btn-warning" onclick="updateStatus({{ application.id }}, 'Under Review')">
+                        <i class="fas fa-clock me-2"></i>Mark Under Review
+                    </button>
+                    <button class="btn btn-danger" onclick="updateStatus({{ application.id }}, 'Rejected')">
+                        <i class="fas fa-times me-2"></i>Reject Application
+                    </button>
+                    <button class="btn btn-outline-primary" onclick="contactApplicant({{ application.user_id }})">
+                        <i class="fas fa-envelope me-2"></i>Contact Applicant
+                    </button>
+                    <button class="btn btn-outline-info" onclick="viewUserProfile({{ application.user_id }})">
+                        <i class="fas fa-user me-2"></i>View Full Profile
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Application Timeline -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-history me-2"></i>Application Timeline
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="status-timeline">
+                    <div class="timeline-item">
+                        <h6>Application Submitted</h6>
+                        <p class="text-muted mb-1">{{ application.applied_at.strftime('%B %d, %Y at %H:%M') }}</p>
+                    </div>
+                    
+                    {% if application.reviewed_at %}
+                    <div class="timeline-item">
+                        <h6>Status Updated</h6>
+                        <p class="text-muted mb-1">{{ application.reviewed_at.strftime('%B %d, %Y at %H:%M') }}</p>
+                        <small class="text-muted">Changed to: {{ application.status }}</small>
+                    </div>
+                    {% endif %}
+                    
+                    {% if application.notes %}
+                    <div class="timeline-item">
+                        <h6>Review Notes Added</h6>
+                        <p class="text-muted mb-1">{{ application.reviewed_at.strftime('%B %d, %Y at %H:%M') if application.reviewed_at else 'Recently' }}</p>
+                        <small class="text-muted">{{ application.notes[:50] }}...</small>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Review Notes Section -->
+<div class="card mt-4">
+    <div class="card-header">
+        <h5 class="card-title mb-0">
+            <i class="fas fa-sticky-note me-2"></i>Review Notes & Comments
+        </h5>
+    </div>
+    <div class="card-body">
+        {% if application.notes %}
+        <div class="mb-3">
+            <strong>Current Notes:</strong>
+            <p class="mt-2">{{ application.notes }}</p>
+        </div>
+        {% endif %}
+        
+        <form id="reviewNotesForm">
+            <div class="mb-3">
+                <label for="reviewNotes" class="form-label">
+                    {% if application.notes %}Update{% else %}Add{% endif %} Review Notes
+                </label>
+                <textarea class="form-control" id="reviewNotes" name="notes" rows="4" 
+                          placeholder="Enter your review notes, comments, or feedback for this application...">{{ application.notes or '' }}</textarea>
+            </div>
+            <button type="button" class="btn btn-primary" onclick="saveReviewNotes({{ application.id }})">
+                <i class="fas fa-save me-2"></i>Save Notes
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function reviewApplication(applicationId) {
+    window.location.href = `/admin/applications/review/${applicationId}`;
+}
+
+function updateStatus(applicationId, status) {
+    const confirmationMessage = {
+        'Approved': 'Are you sure you want to approve this application?',
+        'Rejected': 'Are you sure you want to reject this application?',
+        'Under Review': 'Are you sure you want to mark this application as under review?'
+    }[status];
+    
+    if (confirm(confirmationMessage)) {
+        fetch(`/admin/api/applications/${applicationId}/status`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ status: status })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert(`Application ${status.toLowerCase()} successfully!`);
+                window.location.reload();
+            } else {
+                alert('Error updating application status: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error updating application status. Please try again.');
+        });
+    }
+}
+
+function contactApplicant(userId) {
+    const message = prompt('Enter your message to the applicant:');
+    if (message) {
+        fetch(`/admin/api/users/${userId}/message`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ 
+                message: message,
+                subject: 'Regarding Your Application'
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Message sent successfully!');
+            } else {
+                alert('Error sending message: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error sending message. Please try again.');
+        });
+    }
+}
+
+function viewUserProfile(userId) {
+    window.location.href = `/admin/user-detail/${userId}`;
+}
+
+function viewDocument(documentUrl) {
+    window.open(documentUrl, '_blank');
+}
+
+function saveReviewNotes(applicationId) {
+    const notes = document.getElementById('reviewNotes').value;
+    
+    fetch(`/admin/api/applications/${applicationId}/notes`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ notes: notes })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Review notes saved successfully!');
+        } else {
+            alert('Error saving review notes: ' + data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error saving review notes. Please try again.');
+    });
+}
+</script>
+{% endblock %}

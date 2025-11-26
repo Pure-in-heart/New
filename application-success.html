@@ -1,0 +1,117 @@
+{% extends "layout.html" %}
+
+{% block title %}Application Submitted - ELIDZ Skills Development Portal{% endblock %}
+
+{% block extra_css %}
+<style>
+    .success-hero {
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        color: white;
+        padding: 80px 0;
+        text-align: center;
+    }
+    .success-card {
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        margin-top: -50px;
+    }
+    .checkmark {
+        font-size: 4rem;
+        color: #28a745;
+        margin-bottom: 1rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Success Hero -->
+<section class="success-hero">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8 mx-auto">
+                <div class="checkmark">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <h1 class="display-5 fw-bold mb-4">Application Submitted Successfully!</h1>
+                <p class="lead mb-4">Thank you for applying to our skills development program</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Success Details -->
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card success-card">
+                    <div class="card-body p-5 text-center">
+                        <h3 class="text-success mb-4">Your Application is Being Processed</h3>
+                        <p class="mb-4">We have received your application and it is now under review. You will be notified via email about the status of your application.</p>
+                        
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <div class="card bg-light">
+                                    <div class="card-body">
+                                        <i class="fas fa-envelope fa-2x text-primary mb-3"></i>
+                                        <h6>Email Confirmation</h6>
+                                        <p class="small text-muted mb-0">A confirmation email has been sent to your registered email address.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card bg-light">
+                                    <div class="card-body">
+                                        <i class="fas fa-clock fa-2x text-primary mb-3"></i>
+                                        <h6>Processing Time</h6>
+                                        <p class="small text-muted mb-0">Applications are typically processed within 2-3 weeks.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <h6 class="alert-heading">What Happens Next?</h6>
+                            <ul class="mb-0 ps-3">
+                                <li>Your application will be reviewed by our selection committee</li>
+                                <li>You may be contacted for additional information or an interview</li>
+                                <li>You will receive a decision via email within 2-3 weeks</li>
+                                <li>Check your profile for application status updates</li>
+                            </ul>
+                        </div>
+
+                        <div class="d-flex justify-content-center gap-3 mt-4">
+                            <a href="/profile" class="btn btn-primary">
+                                <i class="fas fa-user me-2"></i>View My Profile
+                            </a>
+                            <a href="/skills-programs" class="btn btn-outline-primary">
+                                <i class="fas fa-search me-2"></i>Browse More Programs
+                            </a>
+                            <a href="/" class="btn btn-outline-secondary">
+                                <i class="fas fa-home me-2"></i>Back to Home
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Support -->
+                <div class="card mt-4">
+                    <div class="card-body text-center">
+                        <h6 class="card-title">Need Help?</h6>
+                        <p class="text-muted mb-3">If you have any questions about your application, please contact our support team.</p>
+                        <div class="d-flex justify-content-center gap-3">
+                            <a href="/contact" class="btn btn-outline-primary btn-sm">
+                                <i class="fas fa-headset me-1"></i>Contact Support
+                            </a>
+                            <a href="mailto:support@elidz-skills.co.za" class="btn btn-outline-secondary btn-sm">
+                                <i class="fas fa-envelope me-1"></i>Email Us
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

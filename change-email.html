@@ -1,0 +1,62 @@
+{% extends "layout.html" %}
+
+{% block title %}Change Email - ELIDZ Skills Development Portal{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <!-- Header -->
+            <div class="text-center mb-5">
+                <h1 class="h3">Change Email Address</h1>
+                <p class="text-muted">Update your primary email address for account communications</p>
+            </div>
+
+            <!-- Email Form -->
+            <div class="card">
+                <div class="card-body">
+                    <form method="POST" action="/change-email" class="needs-validation" novalidate>
+                        <div class="mb-3">
+                            <label class="form-label">Current Email</label>
+                            <input type="text" class="form-control" value="{{ session.email }}" readonly disabled>
+                            <div class="form-text">This is your current email address.</div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="new_email" class="form-label">New Email Address *</label>
+                            <input type="email" class="form-control" id="new_email" name="new_email" 
+                                   required data-validate data-check-unique>
+                            <div class="invalid-feedback">Please provide a valid email address.</div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="password" class="form-label">Confirm Password *</label>
+                            <input type="password" class="form-control" id="password" name="password" required>
+                            <div class="invalid-feedback">Please enter your password to confirm this change.</div>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary">Update Email Address</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Important Notes -->
+            <div class="card mt-4">
+                <div class="card-body">
+                    <h6 class="card-title">
+                        <i class="fas fa-info-circle me-2 text-primary"></i>Important Information
+                    </h6>
+                    <ul class="small text-muted mb-0">
+                        <li>You will need to verify your new email address</li>
+                        <li>All future communications will be sent to the new address</li>
+                        <li>Your login credentials will be updated immediately</li>
+                        <li>This change is security-sensitive and requires password confirmation</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

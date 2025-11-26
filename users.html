@@ -1,0 +1,476 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}User Management - Admin Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+    .user-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: bold;
+    }
+    .status-badge {
+        font-size: 0.75rem;
+    }
+    .action-buttons .btn {
+        padding: 0.25rem 0.5rem;
+        font-size: 0.875rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3">User Management</h1>
+    <div class="btn-group">
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addUserModal">
+            <i class="fas fa-user-plus me-2"></i>Add User
+        </button>
+        <button class="btn btn-outline-primary" onclick="exportUsers()">
+            <i class="fas fa-download me-2"></i>Export Users
+        </button>
+    </div>
+</div>
+
+<!-- User Statistics -->
+<div class="row mb-4">
+    <div class="col-xl-3 col-md-6">
+        <div class="card stats-card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Total Users</h6>
+                        <h2 class="mb-0">{{ users|length }}</h2>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-users fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card stats-card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Active This Month</h6>
+                        <h2 class="mb-0">{{ active_users_count }}</h2>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-user-check fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card stats-card bg-warning text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">New Registrations</h6>
+                        <h2 class="mb-0">{{ new_registrations_count }}</h2>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-user-plus fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card stats-card bg-info text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Avg. Age</h6>
+                        <h2 class="mb-0">{{ average_age }}</h2>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-chart-line fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filters and Search -->
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-3">
+                <label for="searchUsers" class="form-label">Search Users</label>
+                <input type="text" class="form-control" id="searchUsers" placeholder="Search by name, email...">
+            </div>
+            <div class="col-md-2">
+                <label for="filterStatus" class="form-label">Status</label>
+                <select class="form-select" id="filterStatus">
+                    <option value="">All Statuses</option>
+                    <option value="active">Active</option>
+                    <option value="inactive">Inactive</option>
+                    <option value="pending">Pending</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label for="filterLocation" class="form-label">Location</label>
+                <select class="form-select" id="filterLocation">
+                    <option value="">All Locations</option>
+                    <option value="East London">East London</option>
+                    <option value="Buffalo City">Buffalo City</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label for="filterEmployment" class="form-label">Employment</label>
+                <select class="form-select" id="filterEmployment">
+                    <option value="">All Statuses</option>
+                    <option value="Employed">Employed</option>
+                    <option value="Unemployed">Unemployed</option>
+                    <option value="Student">Student</option>
+                    <option value="Self-Employed">Self-Employed</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Actions</label>
+                <div class="d-grid gap-2">
+                    <button class="btn btn-outline-primary" onclick="applyFilters()">
+                        <i class="fas fa-filter me-2"></i>Apply Filters
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Users Table -->
+<div class="card">
+    <div class="card-header">
+        <h5 class="card-title mb-0">
+            <i class="fas fa-users me-2"></i>
+            Registered Users ({{ users|length }})
+        </h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped table-hover" id="usersTable">
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Contact</th>
+                        <th>Location</th>
+                        <th>Employment</th>
+                        <th>Registration</th>
+                        <th>Last Login</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr data-user-id="{{ user.id }}">
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="user-avatar me-3">
+                                    {{ user.name[0] }}{{ user.surname[0] }}
+                                </div>
+                                <div>
+                                    <strong>{{ user.name }} {{ user.surname }}</strong>
+                                    <br>
+                                    <small class="text-muted">Age: {{ user.age or 'N/A' }}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div>
+                                <div>{{ user.email }}</div>
+                                <small class="text-muted">{{ user.phone or 'No phone' }}</small>
+                            </div>
+                        </td>
+                        <td>{{ user.location or 'Not specified' }}</td>
+                        <td>
+                            <span class="badge bg-light text-dark">{{ user.employment_status or 'Not specified' }}</span>
+                        </td>
+                        <td>
+                            <small>
+                                {{ user.registered_at.strftime('%Y-%m-%d') }}<br>
+                                <span class="text-muted">{{ user.registered_at.strftime('%H:%M') }}</span>
+                            </small>
+                        </td>
+                        <td>
+                            {% if user.last_login %}
+                            <small>
+                                {{ user.last_login.strftime('%Y-%m-%d') }}<br>
+                                <span class="text-muted">{{ user.last_login.strftime('%H:%M') }}</span>
+                            </small>
+                            {% else %}
+                            <span class="badge bg-secondary">Never</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if user.last_login %}
+                                {% set days_since = (now - user.last_login).days %}
+                                {% if days_since < 7 %}
+                                <span class="badge bg-success status-badge">Active</span>
+                                {% elif days_since < 30 %}
+                                <span class="badge bg-warning status-badge">Inactive</span>
+                                {% else %}
+                                <span class="badge bg-danger status-badge">Dormant</span>
+                                {% endif %}
+                            {% else %}
+                                <span class="badge bg-secondary status-badge">Never Logged In</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn btn-sm btn-outline-primary" onclick="viewUser({{ user.id }})" 
+                                        data-bs-toggle="tooltip" title="View Profile">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-warning" onclick="editUser({{ user.id }})"
+                                        data-bs-toggle="tooltip" title="Edit User">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-info" onclick="resetPassword({{ user.id }})"
+                                        data-bs-toggle="tooltip" title="Reset Password">
+                                    <i class="fas fa-key"></i>
+                                </button>
+                                {% if not user.is_admin %}
+                                <button class="btn btn-sm btn-outline-danger" onclick="deleteUser({{ user.id }})"
+                                        data-bs-toggle="tooltip" title="Delete User">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        {% if users|length > 10 %}
+        <nav aria-label="User pagination">
+            <ul class="pagination justify-content-center mt-4">
+                <li class="page-item disabled">
+                    <a class="page-link" href="#" tabindex="-1">Previous</a>
+                </li>
+                <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                <li class="page-item"><a class="page-link" href="#">2</a></li>
+                <li class="page-item"><a class="page-link" href="#">3</a></li>
+                <li class="page-item">
+                    <a class="page-link" href="#">Next</a>
+                </li>
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Add User Modal -->
+<div class="modal fade" id="addUserModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Add New User</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="addUserForm">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="newUserName" class="form-label">First Name *</label>
+                            <input type="text" class="form-control" id="newUserName" name="name" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="newUserSurname" class="form-label">Last Name *</label>
+                            <input type="text" class="form-control" id="newUserSurname" name="surname" required>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="newUserEmail" class="form-label">Email Address *</label>
+                            <input type="email" class="form-control" id="newUserEmail" name="email" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="newUserPassword" class="form-label">Password *</label>
+                            <input type="password" class="form-control" id="newUserPassword" name="password" required minlength="8">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="newUserLocation" class="form-label">Location</label>
+                            <input type="text" class="form-control" id="newUserLocation" name="location">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="newUserEmployment" class="form-label">Employment Status</label>
+                            <select class="form-select" id="newUserEmployment" name="employment_status">
+                                <option value="">Select Status</option>
+                                <option value="Employed">Employed</option>
+                                <option value="Unemployed">Unemployed</option>
+                                <option value="Student">Student</option>
+                                <option value="Self-Employed">Self-Employed</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="newUserIsAdmin" name="is_admin">
+                            <label class="form-check-label" for="newUserIsAdmin">
+                                Grant administrator privileges
+                            </label>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="submitNewUser()">Add User</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// User management functions
+function applyFilters() {
+    const searchTerm = document.getElementById('searchUsers').value.toLowerCase();
+    const statusFilter = document.getElementById('filterStatus').value;
+    const locationFilter = document.getElementById('filterLocation').value;
+    const employmentFilter = document.getElementById('filterEmployment').value;
+    
+    const rows = document.querySelectorAll('#usersTable tbody tr');
+    
+    rows.forEach(row => {
+        const name = row.cells[0].textContent.toLowerCase();
+        const email = row.cells[1].textContent.toLowerCase();
+        const location = row.cells[2].textContent;
+        const employment = row.cells[3].textContent;
+        const status = row.cells[6].textContent.toLowerCase();
+        
+        const searchMatch = name.includes(searchTerm) || email.includes(searchTerm);
+        const statusMatch = !statusFilter || status.includes(statusFilter);
+        const locationMatch = !locationFilter || location === locationFilter;
+        const employmentMatch = !employmentFilter || employment.includes(employmentFilter);
+        
+        row.style.display = (searchMatch && statusMatch && locationMatch && employmentMatch) ? '' : 'none';
+    });
+}
+
+function viewUser(userId) {
+    window.location.href = `/admin/user-detail/${userId}`;
+}
+
+function editUser(userId) {
+    // Implement edit user functionality
+    alert(`Edit user ${userId} - This would open an edit modal`);
+}
+
+function resetPassword(userId) {
+    if (confirm('Are you sure you want to reset this user\'s password? They will receive an email with instructions.')) {
+        fetch(`/admin/api/users/${userId}/reset-password`, {
+            method: 'POST'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Password reset email sent successfully!');
+            } else {
+                alert('Error resetting password: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error resetting password. Please try again.');
+        });
+    }
+}
+
+function deleteUser(userId) {
+    if (confirm('Are you sure you want to delete this user? This action cannot be undone.')) {
+        fetch(`/admin/api/users/${userId}`, {
+            method: 'DELETE'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                document.querySelector(`tr[data-user-id="${userId}"]`).remove();
+                alert('User deleted successfully!');
+            } else {
+                alert('Error deleting user: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error deleting user. Please try again.');
+        });
+    }
+}
+
+function submitNewUser() {
+    const form = document.getElementById('addUserForm');
+    const formData = new FormData(form);
+    
+    fetch('/admin/api/users', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('User added successfully!');
+            document.getElementById('addUserModal').querySelector('.btn-close').click();
+            form.reset();
+            // Reload the page to show the new user
+            window.location.reload();
+        } else {
+            alert('Error adding user: ' + data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error adding user. Please try again.');
+    });
+}
+
+function exportUsers() {
+    const searchTerm = document.getElementById('searchUsers').value;
+    const statusFilter = document.getElementById('filterStatus').value;
+    const locationFilter = document.getElementById('filterLocation').value;
+    const employmentFilter = document.getElementById('filterEmployment').value;
+    
+    const params = new URLSearchParams({
+        search: searchTerm,
+        status: statusFilter,
+        location: locationFilter,
+        employment: employmentFilter
+    });
+    
+    window.open(`/admin/api/export-users?${params.toString()}`, '_blank');
+}
+
+// Initialize search and filter functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('searchUsers');
+    const statusFilter = document.getElementById('filterStatus');
+    const locationFilter = document.getElementById('filterLocation');
+    const employmentFilter = document.getElementById('filterEmployment');
+    
+    searchInput.addEventListener('input', applyFilters);
+    statusFilter.addEventListener('change', applyFilters);
+    locationFilter.addEventListener('change', applyFilters);
+    employmentFilter.addEventListener('change', applyFilters);
+});
+</script>
+{% endblock %}

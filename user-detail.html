@@ -1,0 +1,427 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}{{ user.name }} {{ user.surname }} - User Details{% endblock %}
+
+{% block extra_css %}
+<style>
+    .profile-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 2rem;
+        border-radius: 10px;
+        margin-bottom: 2rem;
+    }
+    .user-avatar-large {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 2rem;
+        font-weight: bold;
+        border: 3px solid white;
+    }
+    .info-card {
+        border-left: 4px solid #667eea;
+    }
+    .activity-timeline {
+        border-left: 2px solid #e9ecef;
+        padding-left: 2rem;
+        margin-left: 1rem;
+    }
+    .timeline-item {
+        position: relative;
+        margin-bottom: 1.5rem;
+    }
+    .timeline-item::before {
+        content: '';
+        position: absolute;
+        left: -2.4rem;
+        top: 0.5rem;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: #667eea;
+        border: 2px solid white;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Profile Header -->
+<div class="profile-header">
+    <div class="row align-items-center">
+        <div class="col-md-8">
+            <div class="d-flex align-items-center">
+                <div class="user-avatar-large me-4">
+                    {{ user.name[0] }}{{ user.surname[0] }}
+                </div>
+                <div>
+                    <h1 class="h3 mb-2">{{ user.name }} {{ user.surname }}</h1>
+                    <p class="mb-1">{{ user.email }}</p>
+                    <p class="mb-0">
+                        Member since {{ user.registered_at.strftime('%B %d, %Y') }}
+                        {% if user.is_admin %}
+                        <span class="badge bg-warning ms-2">Administrator</span>
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 text-md-end">
+            <div class="btn-group">
+                <a href="/admin/users" class="btn btn-light">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Users
+                </a>
+                <button class="btn btn-outline-light" onclick="editUser({{ user.id }})">
+                    <i class="fas fa-edit me-2"></i>Edit
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Personal Information -->
+    <div class="col-lg-4">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-user me-2"></i>Personal Information
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <strong>Full Name:</strong><br>
+                    {{ user.name }} {{ user.surname }}
+                </div>
+                <div class="mb-3">
+                    <strong>Email:</strong><br>
+                    {{ user.email }}
+                </div>
+                <div class="mb-3">
+                    <strong>Location:</strong><br>
+                    {{ user.location or 'Not specified' }}
+                </div>
+                <div class="mb-3">
+                    <strong>Gender:</strong><br>
+                    {{ user.gender or 'Not specified' }}
+                </div>
+                <div class="mb-3">
+                    <strong>Age:</strong><br>
+                    {{ user.age or 'Not specified' }}
+                </div>
+                <div>
+                    <strong>Employment Status:</strong><br>
+                    <span class="badge bg-light text-dark">{{ user.employment_status or 'Not specified' }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Account Information -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-cog me-2"></i>Account Information
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <strong>User ID:</strong><br>
+                    <code>{{ user.id }}</code>
+                </div>
+                <div class="mb-3">
+                    <strong>Registration Date:</strong><br>
+                    {{ user.registered_at.strftime('%Y-%m-%d %H:%M:%S') }}
+                </div>
+                <div class="mb-3">
+                    <strong>Last Login:</strong><br>
+                    {% if user.last_login %}
+                        {{ user.last_login.strftime('%Y-%m-%d %H:%M:%S') }}
+                    {% else %}
+                        <span class="text-muted">Never logged in</span>
+                    {% endif %}
+                </div>
+                <div class="mb-3">
+                    <strong>Account Status:</strong><br>
+                    {% if user.last_login %}
+                        {% set days_since = (now - user.last_login).days %}
+                        {% if days_since < 7 %}
+                        <span class="badge bg-success">Active</span>
+                        {% elif days_since < 30 %}
+                        <span class="badge bg-warning">Inactive</span>
+                        {% else %}
+                        <span class="badge bg-danger">Dormant</span>
+                        {% endif %}
+                    {% else %}
+                        <span class="badge bg-secondary">Never Active</span>
+                    {% endif %}
+                </div>
+                <div>
+                    <strong>User Role:</strong><br>
+                    {% if user.is_admin %}
+                    <span class="badge bg-warning">Administrator</span>
+                    {% else %}
+                    <span class="badge bg-info">Regular User</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Skills and Activity -->
+    <div class="col-lg-8">
+        <!-- Skills and Qualifications -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-graduation-cap me-2"></i>Skills & Qualifications
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <h6>Educational Qualifications</h6>
+                        {% if user.qualifications %}
+                        <p>{{ user.qualifications }}</p>
+                        {% else %}
+                        <p class="text-muted">No qualifications specified</p>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <h6>Skills & Competencies</h6>
+                        {% if user.skills %}
+                        <p>{{ user.skills }}</p>
+                        {% else %}
+                        <p class="text-muted">No skills specified</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Program Applications -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-file-alt me-2"></i>Program Applications
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if applications %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Program</th>
+                                <th>Applied Date</th>
+                                <th>Status</th>
+                                <th>Documents</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for application in applications %}
+                            <tr>
+                                <td>
+                                    <strong>{{ application.program_name }}</strong>
+                                </td>
+                                <td>{{ application.applied_at.strftime('%Y-%m-%d') }}</td>
+                                <td>
+                                    <span class="badge 
+                                        {% if application.status == 'Approved' %}bg-success
+                                        {% elif application.status == 'Rejected' %}bg-danger
+                                        {% elif application.status == 'Under Review' %}bg-warning
+                                        {% else %}bg-secondary{% endif %}">
+                                        {{ application.status }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if application.documents %}
+                                    <span class="badge bg-info">{{ application.documents|length }} files</span>
+                                    {% else %}
+                                    <span class="text-muted">No documents</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-file-alt fa-3x text-muted mb-3"></i>
+                    <p class="text-muted">No program applications found</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-history me-2"></i>Recent Activity
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="activity-timeline">
+                    {% if user.last_login %}
+                    <div class="timeline-item">
+                        <h6>Last Login</h6>
+                        <p class="text-muted mb-1">{{ user.last_login.strftime('%B %d, %Y at %H:%M') }}</p>
+                        <small class="text-muted">IP: 192.168.1.1 • Browser: Chrome</small>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="timeline-item">
+                        <h6>Profile Updated</h6>
+                        <p class="text-muted mb-1">{{ user.registered_at.strftime('%B %d, %Y at %H:%M') }}</p>
+                        <small class="text-muted">Initial registration</small>
+                    </div>
+                    
+                    {% if applications %}
+                    <div class="timeline-item">
+                        <h6>Latest Application</h6>
+                        <p class="text-muted mb-1">{{ applications[0].applied_at.strftime('%B %d, %Y at %H:%M') }}</p>
+                        <small class="text-muted">{{ applications[0].program_name }}</small>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="card mt-4">
+    <div class="card-body">
+        <h5 class="card-title mb-3">Quick Actions</h5>
+        <div class="row">
+            <div class="col-md-3">
+                <button class="btn btn-outline-primary w-100 mb-2" onclick="sendMessage({{ user.id }})">
+                    <i class="fas fa-envelope me-2"></i>Send Message
+                </button>
+            </div>
+            <div class="col-md-3">
+                <button class="btn btn-outline-warning w-100 mb-2" onclick="resetPassword({{ user.id }})">
+                    <i class="fas fa-key me-2"></i>Reset Password
+                </button>
+            </div>
+            <div class="col-md-3">
+                <button class="btn btn-outline-info w-100 mb-2" onclick="impersonateUser({{ user.id }})">
+                    <i class="fas fa-user-secret me-2"></i>Impersonate
+                </button>
+            </div>
+            <div class="col-md-3">
+                {% if not user.is_admin %}
+                <button class="btn btn-outline-danger w-100 mb-2" onclick="deleteUser({{ user.id }})">
+                    <i class="fas fa-trash me-2"></i>Delete User
+                </button>
+                {% else %}
+                <button class="btn btn-outline-secondary w-100 mb-2" disabled>
+                    <i class="fas fa-crown me-2"></i>Admin User
+                </button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function editUser(userId) {
+    // Implement edit user functionality
+    window.location.href = `/admin/users/edit/${userId}`;
+}
+
+function resetPassword(userId) {
+    if (confirm('Are you sure you want to reset this user\'s password? They will receive an email with instructions.')) {
+        fetch(`/admin/api/users/${userId}/reset-password`, {
+            method: 'POST'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Password reset email sent successfully!');
+            } else {
+                alert('Error resetting password: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error resetting password. Please try again.');
+        });
+    }
+}
+
+function sendMessage(userId) {
+    const message = prompt('Enter your message to this user:');
+    if (message) {
+        fetch(`/admin/api/users/${userId}/message`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ message: message })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Message sent successfully!');
+            } else {
+                alert('Error sending message: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error sending message. Please try again.');
+        });
+    }
+}
+
+function impersonateUser(userId) {
+    if (confirm('Are you sure you want to impersonate this user? You will be logged in as them.')) {
+        fetch(`/admin/api/users/${userId}/impersonate`, {
+            method: 'POST'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                window.location.href = '/';
+            } else {
+                alert('Error impersonating user: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error impersonating user. Please try again.');
+        });
+    }
+}
+
+function deleteUser(userId) {
+    if (confirm('Are you sure you want to delete this user? This action cannot be undone and will remove all their data.')) {
+        fetch(`/admin/api/users/${userId}`, {
+            method: 'DELETE'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('User deleted successfully!');
+                window.location.href = '/admin/users';
+            } else {
+                alert('Error deleting user: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error deleting user. Please try again.');
+        });
+    }
+}
+</script>
+{% endblock %}

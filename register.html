@@ -1,0 +1,245 @@
+{% extends "layout.html" %}
+
+{% block title %}Register - ELIDZ Skills Development Portal{% endblock %}
+
+{% block extra_css %}
+<style>
+    .register-hero {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 60px 0;
+    }
+    .register-card {
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        margin-top: -50px;
+    }
+    .form-section {
+        border-bottom: 1px solid #e9ecef;
+        padding-bottom: 2rem;
+        margin-bottom: 2rem;
+    }
+    .form-section:last-child {
+        border-bottom: none;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="register-hero">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8 mx-auto text-center">
+                <h1 class="display-5 fw-bold mb-4">Join Our Skills Development Community</h1>
+                <p class="lead mb-4">Create your account to access skills programs, career opportunities, and development resources</p>
+                <p>Already have an account? <a href="/login" class="text-white fw-bold">Sign in here</a></p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Registration Form -->
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card register-card">
+                    <div class="card-body p-5">
+                        {% if message %}
+                        <div class="alert alert-{{ 'danger' if 'error' in message else 'success' }}">
+                            {{ message }}
+                        </div>
+                        {% endif %}
+
+                        <form method="POST" action="/register" class="needs-validation" novalidate>
+                            <!-- Personal Information -->
+                            <div class="form-section">
+                                <h4 class="mb-4"><i class="fas fa-user me-2 text-primary"></i>Personal Information</h4>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="name" class="form-label">First Name *</label>
+                                        <input type="text" class="form-control" id="name" name="name" required 
+                                               value="{{ request.form.name if request.form }}">
+                                        <div class="invalid-feedback">Please provide your first name.</div>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="surname" class="form-label">Last Name *</label>
+                                        <input type="text" class="form-control" id="surname" name="surname" required
+                                               value="{{ request.form.surname if request.form }}">
+                                        <div class="invalid-feedback">Please provide your last name.</div>
+                                    </div>
+                                </div>
+                                
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="email" class="form-label">Email Address *</label>
+                                        <input type="email" class="form-control" id="email" name="email" required
+                                               data-validate data-check-unique
+                                               value="{{ request.form.email if request.form }}">
+                                        <div class="invalid-feedback">Please provide a valid email address.</div>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="age" class="form-label">Age</label>
+                                        <input type="number" class="form-control" id="age" name="age" min="16" max="100"
+                                               value="{{ request.form.age if request.form }}">
+                                    </div>
+                                </div>
+                                
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="gender" class="form-label">Gender</label>
+                                        <select class="form-select" id="gender" name="gender">
+                                            <option value="">Select Gender</option>
+                                            <option value="Male" {{ 'selected' if request.form.gender == 'Male' }}>Male</option>
+                                            <option value="Female" {{ 'selected' if request.form.gender == 'Female' }}>Female</option>
+                                            <option value="Other" {{ 'selected' if request.form.gender == 'Other' }}>Other</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="location" class="form-label">Location *</label>
+                                        <input type="text" class="form-control" id="location" name="location" required
+                                               value="{{ request.form.location if request.form }}">
+                                        <div class="invalid-feedback">Please provide your location.</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Account Security -->
+                            <div class="form-section">
+                                <h4 class="mb-4"><i class="fas fa-lock me-2 text-primary"></i>Account Security</h4>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="password" class="form-label">Password *</label>
+                                        <input type="password" class="form-control" id="password" name="password" required
+                                               data-strength minlength="8">
+                                        <div class="invalid-feedback">Password must be at least 8 characters long.</div>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="confirm_password" class="form-label">Confirm Password *</label>
+                                        <input type="password" class="form-control" id="confirm_password" name="confirm_password" required>
+                                        <div class="invalid-feedback">Passwords must match.</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Skills and Qualifications -->
+                            <div class="form-section">
+                                <h4 class="mb-4"><i class="fas fa-graduation-cap me-2 text-primary"></i>Skills & Background</h4>
+                                <div class="mb-3">
+                                    <label for="employment_status" class="form-label">Current Employment Status *</label>
+                                    <select class="form-select" id="employment_status" name="employment_status" required>
+                                        <option value="">Select Status</option>
+                                        <option value="Employed" {{ 'selected' if request.form.employment_status == 'Employed' }}>Employed</option>
+                                        <option value="Unemployed" {{ 'selected' if request.form.employment_status == 'Unemployed' }}>Unemployed</option>
+                                        <option value="Student" {{ 'selected' if request.form.employment_status == 'Student' }}>Student</option>
+                                        <option value="Self-Employed" {{ 'selected' if request.form.employment_status == 'Self-Employed' }}>Self-Employed</option>
+                                        <option value="Other" {{ 'selected' if request.form.employment_status == 'Other' }}>Other</option>
+                                    </select>
+                                    <div class="invalid-feedback">Please select your employment status.</div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="qualifications" class="form-label">Educational Qualifications</label>
+                                    <textarea class="form-control" id="qualifications" name="qualifications" rows="3" 
+                                              placeholder="List your educational background, degrees, certificates..."
+                                              data-max-length="500">{{ request.form.qualifications if request.form }}</textarea>
+                                    <div class="form-text">List your highest qualifications first.</div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="skills" class="form-label">Skills & Competencies</label>
+                                    <textarea class="form-control" id="skills" name="skills" rows="3"
+                                              placeholder="List your key skills, technical abilities, and competencies..."
+                                              data-max-length="500">{{ request.form.skills if request.form }}</textarea>
+                                    <div class="form-text">Separate skills with commas. Include both technical and soft skills.</div>
+                                </div>
+                            </div>
+
+                            <!-- Terms and Conditions -->
+                            <div class="mb-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="terms" name="terms" required>
+                                    <label class="form-check-label" for="terms">
+                                        I agree to the <a href="#" target="_blank">Terms of Service</a> and <a href="#" target="_blank">Privacy Policy</a> *
+                                    </label>
+                                    <div class="invalid-feedback">You must agree to the terms and conditions.</div>
+                                </div>
+                            </div>
+
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-primary btn-lg">Create Account</button>
+                            </div>
+                            
+                            <div class="text-center mt-3">
+                                <p class="text-muted">Already have an account? <a href="/login">Sign in here</a></p>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Benefits Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8 mx-auto text-center">
+                <h3 class="mb-4">Why Register With Us?</h3>
+            </div>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4 text-center">
+                <i class="fas fa-graduation-cap fa-3x text-primary mb-3"></i>
+                <h5>Access to Programs</h5>
+                <p class="text-muted">Apply for various skills development programs and training opportunities.</p>
+            </div>
+            <div class="col-md-4 text-center">
+                <i class="fas fa-briefcase fa-3x text-primary mb-3"></i>
+                <h5>Career Opportunities</h5>
+                <p class="text-muted">Get matched with employment opportunities and career advancement programs.</p>
+            </div>
+            <div class="col-md-4 text-center">
+                <i class="fas fa-chart-line fa-3x text-primary mb-3"></i>
+                <h5>Progress Tracking</h5>
+                <p class="text-muted">Monitor your skills development journey and track your progress over time.</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Password confirmation validation
+    const password = document.getElementById('password');
+    const confirmPassword = document.getElementById('confirm_password');
+    
+    function validatePasswordMatch() {
+        if (password.value !== confirmPassword.value) {
+            confirmPassword.setCustomValidity('Passwords must match');
+        } else {
+            confirmPassword.setCustomValidity('');
+        }
+    }
+    
+    password.addEventListener('input', validatePasswordMatch);
+    confirmPassword.addEventListener('input', validatePasswordMatch);
+    
+    // Form submission handling
+    const form = document.querySelector('form');
+    form.addEventListener('submit', function(e) {
+        if (!form.checkValidity()) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+        
+        form.classList.add('was-validated');
+    });
+});
+</script>
+{% endblock %}

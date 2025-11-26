@@ -1,0 +1,463 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}Edit News - Admin Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+    .editor-toolbar {
+        background: #f8f9fa;
+        border: 1px solid #dee2e6;
+        border-bottom: none;
+        padding: 0.5rem;
+        border-radius: 0.375rem 0.375rem 0 0;
+    }
+    .editor-content {
+        border: 1px solid #dee2e6;
+        border-radius: 0 0 0.375rem 0.375rem;
+        min-height: 300px;
+        padding: 1rem;
+    }
+    .image-preview {
+        max-width: 100%;
+        max-height: 300px;
+        border-radius: 0.375rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3">Edit News Article</h1>
+    <div class="btn-group">
+        <a href="/admin/news" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Back to News
+        </a>
+        <button class="btn btn-primary" onclick="saveNews()">
+            <i class="fas fa-save me-2"></i>Save Changes
+        </button>
+    </div>
+</div>
+
+<!-- Edit Form -->
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-body">
+                <form id="editNewsForm" enctype="multipart/form-data">
+                    <input type="hidden" name="news_id" value="{{ news.id }}">
+                    
+                    <div class="mb-3">
+                        <label for="editNewsTitle" class="form-label">Title *</label>
+                        <input type="text" class="form-control" id="editNewsTitle" name="title" 
+                               value="{{ news.title }}" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="editNewsContent" class="form-label">Content *</label>
+                        <div class="editor-toolbar">
+                            <div class="btn-group btn-group-sm me-2">
+                                <button type="button" class="btn btn-outline-secondary" onclick="formatText('bold')">
+                                    <i class="fas fa-bold"></i>
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary" onclick="formatText('italic')">
+                                    <i class="fas fa-italic"></i>
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary" onclick="formatText('underline')">
+                                    <i class="fas fa-underline"></i>
+                                </button>
+                            </div>
+                            <div class="btn-group btn-group-sm me-2">
+                                <button type="button" class="btn btn-outline-secondary" onclick="insertBulletList()">
+                                    <i class="fas fa-list-ul"></i>
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary" onclick="insertNumberedList()">
+                                    <i class="fas fa-list-ol"></i>
+                                </button>
+                            </div>
+                            <div class="btn-group btn-group-sm">
+                                <button type="button" class="btn btn-outline-secondary" onclick="insertLink()">
+                                    <i class="fas fa-link"></i>
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary" onclick="insertImage()">
+                                    <i class="fas fa-image"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <textarea class="form-control editor-content" id="editNewsContent" name="content" 
+                                  rows="12" required data-max-length="5000">{{ news.content }}</textarea>
+                        <div class="form-text">
+                            <span id="charCount">0</span>/5000 characters
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="editNewsCategory" class="form-label">Category *</label>
+                            <select class="form-select" id="editNewsCategory" name="category" required>
+                                <option value="">Select Category</option>
+                                <option value="Opportunities" {{ 'selected' if news.category == 'Opportunities' }}>Opportunities</option>
+                                <option value="Events" {{ 'selected' if news.category == 'Events' }}>Events</option>
+                                <option value="Updates" {{ 'selected' if news.category == 'Updates' }}>Updates</option>
+                                <option value="General" {{ 'selected' if news.category == 'General' }}>General</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="editNewsAuthor" class="form-label">Author *</label>
+                            <input type="text" class="form-control" id="editNewsAuthor" name="author" 
+                                   value="{{ news.author }}" required>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="editNewsImage" class="form-label">Featured Image</label>
+                        <input type="file" class="form-control" id="editNewsImage" name="image" 
+                               accept="image/*" onchange="previewImage(this)">
+                        
+                        {% if news.image_path %}
+                        <div class="mt-3">
+                            <p class="mb-2">Current Image:</p>
+                            <img src="{{ url_for('static', filename=news.image_path) }}" 
+                                 class="image-preview" alt="Current featured image">
+                            <div class="form-check mt-2">
+                                <input class="form-check-input" type="checkbox" id="removeImage" name="remove_image">
+                                <label class="form-check-label" for="removeImage">
+                                    Remove current image
+                                </label>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        <div class="form-text">Recommended size: 1200x600 pixels. Supported formats: JPG, PNG, GIF.</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="editNewsPublished" name="published"
+                                   {{ 'checked' if news.status == 'published' }}>
+                            <label class="form-check-label" for="editNewsPublished">
+                                Publish this article
+                            </label>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Preview & Actions -->
+    <div class="col-lg-4">
+        <!-- Article Information -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-info-circle me-2"></i>Article Information
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <strong>Article ID:</strong><br>
+                    <code>NEWS-{{ news.id }}</code>
+                </div>
+                <div class="mb-3">
+                    <strong>Created:</strong><br>
+                    {{ news.created_at.strftime('%Y-%m-%d %H:%M') }}
+                </div>
+                <div class="mb-3">
+                    <strong>Last Updated:</strong><br>
+                    {{ news.updated_at.strftime('%Y-%m-%d %H:%M') if news.updated_at else 'Never' }}
+                </div>
+                <div class="mb-3">
+                    <strong>Current Status:</strong><br>
+                    <span class="badge {% if news.status == 'published' %}bg-success{% else %}bg-warning{% endif %}">
+                        {{ news.status }}
+                    </span>
+                </div>
+                <div>
+                    <strong>Views:</strong><br>
+                    {{ news.views or 0 }} views
+                </div>
+            </div>
+        </div>
+        
+        <!-- Quick Actions -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-bolt me-2"></i>Quick Actions
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <button class="btn btn-success" onclick="saveAndPublish()">
+                        <i class="fas fa-rocket me-2"></i>Save & Publish
+                    </button>
+                    <button class="btn btn-outline-primary" onclick="previewArticle()">
+                        <i class="fas fa-eye me-2"></i>Preview Article
+                    </button>
+                    <button class="btn btn-outline-warning" onclick="duplicateArticle()">
+                        <i class="fas fa-copy me-2"></i>Duplicate Article
+                    </button>
+                    <button class="btn btn-outline-danger" onclick="deleteArticle()">
+                        <i class="fas fa-trash me-2"></i>Delete Article
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- SEO & Meta -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-search me-2"></i>SEO & Meta Information
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label for="metaDescription" class="form-label">Meta Description</label>
+                    <textarea class="form-control" id="metaDescription" name="meta_description" 
+                              rows="3" data-max-length="160"
+                              placeholder="Brief description for search engines...">{{ news.meta_description or '' }}</textarea>
+                    <div class="form-text">
+                        <span id="metaCharCount">0</span>/160 characters
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label for="metaKeywords" class="form-label">Keywords</label>
+                    <input type="text" class="form-control" id="metaKeywords" name="keywords"
+                           value="{{ news.keywords or '' }}" 
+                           placeholder="Comma-separated keywords...">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Character counter
+function updateCharCount() {
+    const content = document.getElementById('editNewsContent');
+    const charCount = document.getElementById('charCount');
+    const metaDescription = document.getElementById('metaDescription');
+    const metaCharCount = document.getElementById('metaCharCount');
+    
+    if (content && charCount) {
+        charCount.textContent = content.value.length;
+    }
+    
+    if (metaDescription && metaCharCount) {
+        metaCharCount.textContent = metaDescription.value.length;
+    }
+}
+
+// Image preview
+function previewImage(input) {
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            // Create or update preview
+            let preview = document.getElementById('imagePreview');
+            if (!preview) {
+                preview = document.createElement('img');
+                preview.id = 'imagePreview';
+                preview.className = 'image-preview mt-3';
+                input.parentNode.appendChild(preview);
+            }
+            preview.src = e.target.result;
+        }
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+
+// Text formatting functions
+function formatText(command) {
+    const textarea = document.getElementById('editNewsContent');
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    const selectedText = textarea.value.substring(start, end);
+    
+    let formattedText = '';
+    switch(command) {
+        case 'bold':
+            formattedText = `**${selectedText}**`;
+            break;
+        case 'italic':
+            formattedText = `*${selectedText}*`;
+            break;
+        case 'underline':
+            formattedText = `__${selectedText}__`;
+            break;
+    }
+    
+    textarea.value = textarea.value.substring(0, start) + formattedText + textarea.value.substring(end);
+    textarea.focus();
+    textarea.setSelectionRange(start + formattedText.length, start + formattedText.length);
+    updateCharCount();
+}
+
+function insertBulletList() {
+    const textarea = document.getElementById('editNewsContent');
+    const start = textarea.selectionStart;
+    const formattedText = '\n- List item\n- Another item\n';
+    
+    textarea.value = textarea.value.substring(0, start) + formattedText + textarea.value.substring(start);
+    textarea.focus();
+    updateCharCount();
+}
+
+function insertNumberedList() {
+    const textarea = document.getElementById('editNewsContent');
+    const start = textarea.selectionStart;
+    const formattedText = '\n1. First item\n2. Second item\n';
+    
+    textarea.value = textarea.value.substring(0, start) + formattedText + textarea.value.substring(start);
+    textarea.focus();
+    updateCharCount();
+}
+
+function insertLink() {
+    const url = prompt('Enter URL:');
+    const text = prompt('Enter link text:') || url;
+    
+    if (url) {
+        const textarea = document.getElementById('editNewsContent');
+        const start = textarea.selectionStart;
+        const formattedText = `[${text}](${url})`;
+        
+        textarea.value = textarea.value.substring(0, start) + formattedText + textarea.value.substring(start);
+        textarea.focus();
+        updateCharCount();
+    }
+}
+
+function insertImage() {
+    const url = prompt('Enter image URL:');
+    const alt = prompt('Enter alt text:') || '';
+    
+    if (url) {
+        const textarea = document.getElementById('editNewsContent');
+        const start = textarea.selectionStart;
+        const formattedText = `![${alt}](${url})`;
+        
+        textarea.value = textarea.value.substring(0, start) + formattedText + textarea.value.substring(start);
+        textarea.focus();
+        updateCharCount();
+    }
+}
+
+// Form actions
+function saveNews() {
+    const form = document.getElementById('editNewsForm');
+    const formData = new FormData(form);
+    
+    fetch('/admin/api/news/{{ news.id }}', {
+        method: 'PUT',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('News article saved successfully!');
+        } else {
+            alert('Error saving news article: ' + data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error saving news article. Please try again.');
+    });
+}
+
+function saveAndPublish() {
+    document.getElementById('editNewsPublished').checked = true;
+    saveNews();
+}
+
+function previewArticle() {
+    // Create a preview in a new window
+    const form = document.getElementById('editNewsForm');
+    const formData = new FormData(form);
+    
+    const previewWindow = window.open('', '_blank');
+    previewWindow.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <title>Preview: ${formData.get('title')}</title>
+            <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+        </head>
+        <body>
+            <div class="container mt-4">
+                <h1>${formData.get('title')}</h1>
+                <p><small class="text-muted">By ${formData.get('author')} | ${new Date().toLocaleDateString()}</small></p>
+                <div class="content">
+                    ${formData.get('content').replace(/\n/g, '<br>')}
+                </div>
+            </div>
+        </body>
+        </html>
+    `);
+}
+
+function duplicateArticle() {
+    if (confirm('Are you sure you want to duplicate this article? A new draft will be created.')) {
+        fetch('/admin/api/news/{{ news.id }}/duplicate', {
+            method: 'POST'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Article duplicated successfully!');
+                window.location.href = `/admin/news-edit/${data.news_id}`;
+            } else {
+                alert('Error duplicating article: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error duplicating article. Please try again.');
+        });
+    }
+}
+
+function deleteArticle() {
+    if (confirm('Are you sure you want to delete this news article? This action cannot be undone.')) {
+        fetch('/admin/api/news/{{ news.id }}', {
+            method: 'DELETE'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('News article deleted successfully!');
+                window.location.href = '/admin/news';
+            } else {
+                alert('Error deleting news article: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error deleting news article. Please try again.');
+        });
+    }
+}
+
+// Initialize
+document.addEventListener('DOMContentLoaded', function() {
+    const contentTextarea = document.getElementById('editNewsContent');
+    const metaTextarea = document.getElementById('metaDescription');
+    
+    if (contentTextarea) {
+        contentTextarea.addEventListener('input', updateCharCount);
+    }
+    
+    if (metaTextarea) {
+        metaTextarea.addEventListener('input', updateCharCount);
+    }
+    
+    // Initial character count
+    updateCharCount();
+});
+</script>
+{% endblock %}

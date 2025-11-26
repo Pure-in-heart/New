@@ -1,0 +1,112 @@
+{% extends "layout.html" %}
+
+{% block title %}Login - ELIDZ Skills Development Portal{% endblock %}
+
+{% block extra_css %}
+<style>
+    .login-hero {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 80px 0;
+    }
+    .login-card {
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        margin-top: -50px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="login-hero">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-6 mx-auto text-center">
+                <h1 class="display-5 fw-bold mb-4">Welcome Back</h1>
+                <p class="lead">Sign in to your account to continue your skills development journey</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Login Form -->
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-5">
+                <div class="card login-card">
+                    <div class="card-body p-5">
+                        {% if message %}
+                        <div class="alert alert-{{ 'danger' if 'error' in message or 'incorrect' in message else 'success' }}">
+                            {{ message }}
+                        </div>
+                        {% endif %}
+
+                        <form method="POST" action="/login" class="needs-validation" novalidate>
+                            <div class="mb-4">
+                                <label for="email" class="form-label">Email Address *</label>
+                                <input type="email" class="form-control" id="email" name="email" required
+                                       value="{{ request.form.email if request.form }}">
+                                <div class="invalid-feedback">Please enter your email address.</div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label for="password" class="form-label">Password *</label>
+                                <input type="password" class="form-control" id="password" name="password" required>
+                                <div class="invalid-feedback">Please enter your password.</div>
+                            </div>
+                            
+                            <div class="mb-4 form-check">
+                                <input type="checkbox" class="form-check-input" id="remember" name="remember">
+                                <label class="form-check-label" for="remember">Remember me</label>
+                            </div>
+                            
+                            <div class="d-grid mb-4">
+                                <button type="submit" class="btn btn-primary btn-lg">Sign In</button>
+                            </div>
+                            
+                            <div class="text-center">
+                                <a href="/forgot-password" class="text-decoration-none">Forgot your password?</a>
+                            </div>
+                        </form>
+                        
+                        <hr class="my-4">
+                        
+                        <div class="text-center">
+                            <p class="text-muted">Don't have an account?</p>
+                            <a href="/register" class="btn btn-outline-primary">Create New Account</a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Quick Features -->
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-body text-center">
+                                <h6 class="card-title">What you can do when signed in:</h6>
+                                <div class="row mt-3">
+                                    <div class="col-4">
+                                        <i class="fas fa-file-alt text-primary mb-2"></i>
+                                        <small>Apply for Programs</small>
+                                    </div>
+                                    <div class="col-4">
+                                        <i class="fas fa-tasks text-primary mb-2"></i>
+                                        <small>Track Progress</small>
+                                    </div>
+                                    <div class="col-4">
+                                        <i class="fas fa-bell text-primary mb-2"></i>
+                                        <small>Get Updates</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

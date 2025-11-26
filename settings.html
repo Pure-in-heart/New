@@ -1,0 +1,581 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}Settings - Admin Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+    .settings-section {
+        border-bottom: 1px solid #e9ecef;
+        padding-bottom: 2rem;
+        margin-bottom: 2rem;
+    }
+    .settings-section:last-child {
+        border-bottom: none;
+    }
+    .settings-card {
+        border: none;
+        border-radius: 10px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3">System Settings</h1>
+    <div class="btn-group">
+        <button class="btn btn-primary" onclick="saveAllSettings()">
+            <i class="fas fa-save me-2"></i>Save All Changes
+        </button>
+        <button class="btn btn-outline-secondary" onclick="resetToDefaults()">
+            <i class="fas fa-undo me-2"></i>Reset to Defaults
+        </button>
+    </div>
+</div>
+
+<!-- General Settings -->
+<div class="settings-section">
+    <div class="card settings-card">
+        <div class="card-header">
+            <h5 class="card-title mb-0">
+                <i class="fas fa-cog me-2"></i>General Settings
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="siteName" class="form-label">Site Name</label>
+                    <input type="text" class="form-control" id="siteName" name="site_name" 
+                           value="ELIDZ Skills Development Portal">
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="siteEmail" class="form-label">Site Email</label>
+                    <input type="email" class="form-control" id="siteEmail" name="site_email" 
+                           value="info@elidz-skills.co.za">
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="siteUrl" class="form-label">Site URL</label>
+                    <input type="url" class="form-control" id="siteUrl" name="site_url" 
+                           value="https://skills.elidz.co.za">
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="timezone" class="form-label">Timezone</label>
+                    <select class="form-select" id="timezone" name="timezone">
+                        <option value="Africa/Johannesburg" selected>Africa/Johannesburg (SAST)</option>
+                        <option value="UTC">UTC</option>
+                        <option value="America/New_York">America/New_York (EST)</option>
+                        <option value="Europe/London">Europe/London (GMT)</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="mb-3">
+                <label for="siteDescription" class="form-label">Site Description</label>
+                <textarea class="form-control" id="siteDescription" name="site_description" 
+                          rows="3">Empowering communities through skills development and training initiatives</textarea>
+            </div>
+            
+            <div class="form-check form-switch mb-3">
+                <input class="form-check-input" type="checkbox" id="maintenanceMode" name="maintenance_mode">
+                <label class="form-check-label" for="maintenanceMode">
+                    Enable Maintenance Mode
+                </label>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- User Registration Settings -->
+<div class="settings-section">
+    <div class="card settings-card">
+        <div class="card-header">
+            <h5 class="card-title mb-0">
+                <i class="fas fa-user-plus me-2"></i>User Registration Settings
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="registrationMethod" class="form-label">Registration Method</label>
+                    <select class="form-select" id="registrationMethod" name="registration_method">
+                        <option value="open" selected>Open Registration</option>
+                        <option value="invite">Invite Only</option>
+                        <option value="closed">Registration Closed</option>
+                    </select>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="minAge" class="form-label">Minimum Age</label>
+                    <input type="number" class="form-control" id="minAge" name="min_age" value="16" min="16" max="100">
+                </div>
+            </div>
+            
+            <div class="form-check form-switch mb-3">
+                <input class="form-check-input" type="checkbox" id="emailVerification" name="email_verification" checked>
+                <label class="form-check-label" for="emailVerification">
+                    Require Email Verification
+                </label>
+            </div>
+            
+            <div class="form-check form-switch mb-3">
+                <input class="form-check-input" type="checkbox" id="autoApprove" name="auto_approve">
+                <label class="form-check-label" for="autoApprove">
+                    Auto-approve User Registrations
+                </label>
+            </div>
+            
+            <div class="form-check form-switch mb-3">
+                <input class="form-check-input" type="checkbox" id="allowMultipleApplications" name="allow_multiple_applications" checked>
+                <label class="form-check-label" for="allowMultipleApplications">
+                    Allow Multiple Program Applications
+                </label>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Email Settings -->
+<div class="settings-section">
+    <div class="card settings-card">
+        <div class="card-header">
+            <h5 class="card-title mb-0">
+                <i class="fas fa-envelope me-2"></i>Email Settings
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="smtpHost" class="form-label">SMTP Host</label>
+                    <input type="text" class="form-control" id="smtpHost" name="smtp_host" 
+                           value="smtp.gmail.com">
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="smtpPort" class="form-label">SMTP Port</label>
+                    <input type="number" class="form-control" id="smtpPort" name="smtp_port" 
+                           value="587">
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="smtpUsername" class="form-label">SMTP Username</label>
+                    <input type="text" class="form-control" id="smtpUsername" name="smtp_username" 
+                           value="noreply@elidz-skills.co.za">
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="smtpPassword" class="form-label">SMTP Password</label>
+                    <input type="password" class="form-control" id="smtpPassword" name="smtp_password" 
+                           placeholder="Enter SMTP password">
+                </div>
+            </div>
+            
+            <div class="form-check form-switch mb-3">
+                <input class="form-check-input" type="checkbox" id="smtpUseTLS" name="smtp_use_tls" checked>
+                <label class="form-check-label" for="smtpUseTLS">
+                    Use TLS Encryption
+                </label>
+            </div>
+            
+            <div class="mb-3">
+                <label for="emailTemplates" class="form-label">Email Templates</label>
+                <select class="form-select" id="emailTemplates" name="email_templates">
+                    <option value="default" selected>Default Template</option>
+                    <option value="modern">Modern Template</option>
+                    <option value="minimal">Minimal Template</option>
+                </select>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- File Upload Settings -->
+<div class="settings-section">
+    <div class="card settings-card">
+        <div class="card-header">
+            <h5 class="card-title mb-0">
+                <i class="fas fa-file-upload me-2"></i>File Upload Settings
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="maxFileSize" class="form-label">Maximum File Size (MB)</label>
+                    <input type="number" class="form-control" id="maxFileSize" name="max_file_size" 
+                           value="16" min="1" max="100">
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="allowedFileTypes" class="form-label">Allowed File Types</label>
+                    <input type="text" class="form-control" id="allowedFileTypes" name="allowed_file_types" 
+                           value="pdf,doc,docx,jpg,jpeg,png,txt">
+                    <div class="form-text">Comma-separated list of file extensions</div>
+                </div>
+            </div>
+            
+            <div class="mb-3">
+                <label for="uploadPath" class="form-label">Upload Directory</label>
+                <input type="text" class="form-control" id="uploadPath" name="upload_path" 
+                       value="static/uploads">
+            </div>
+            
+            <div class="form-check form-switch mb-3">
+                <input class="form-check-input" type="checkbox" id="scanUploads" name="scan_uploads" checked>
+                <label class="form-check-label" for="scanUploads">
+                    Scan Uploads for Malware
+                </label>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Security Settings -->
+<div class="settings-section">
+    <div class="card settings-card">
+        <div class="card-header">
+            <h5 class="card-title mb-0">
+                <i class="fas fa-shield-alt me-2"></i>Security Settings
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="sessionTimeout" class="form-label">Session Timeout (minutes)</label>
+                    <input type="number" class="form-control" id="sessionTimeout" name="session_timeout" 
+                           value="60" min="15" max="1440">
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="maxLoginAttempts" class="form-label">Max Login Attempts</label>
+                    <input type="number" class="form-control" id="maxLoginAttempts" name="max_login_attempts" 
+                           value="5" min="1" max="10">
+                </div>
+            </div>
+            
+            <div class="form-check form-switch mb-3">
+                <input class="form-check-input" type="checkbox" id="enable2FA" name="enable_2fa">
+                <label class="form-check-label" for="enable2FA">
+                    Enable Two-Factor Authentication
+                </label>
+            </div>
+            
+            <div class="form-check form-switch mb-3">
+                <input class="form-check-input" type="checkbox" id="passwordPolicy" name="password_policy" checked>
+                <label class="form-check-label" for="passwordPolicy">
+                    Enforce Strong Password Policy
+                </label>
+            </div>
+            
+            <div class="form-check form-switch mb-3">
+                <input class="form-check-input" type="checkbox" id="ipWhitelist" name="ip_whitelist">
+                <label class="form-check-label" for="ipWhitelist">
+                    Enable IP Whitelist for Admin Access
+                </label>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Backup & Maintenance -->
+<div class="settings-section">
+    <div class="card settings-card">
+        <div class="card-header">
+            <h5 class="card-title mb-0">
+                <i class="fas fa-database me-2"></i>Backup & Maintenance
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="backupFrequency" class="form-label">Backup Frequency</label>
+                    <select class="form-select" id="backupFrequency" name="backup_frequency">
+                        <option value="daily">Daily</option>
+                        <option value="weekly" selected>Weekly</option>
+                        <option value="monthly">Monthly</option>
+                    </select>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="backupRetention" class="form-label">Backup Retention (days)</label>
+                    <input type="number" class="form-control" id="backupRetention" name="backup_retention" 
+                           value="30" min="7" max="365">
+                </div>
+            </div>
+            
+            <div class="mb-3">
+                <label for="backupLocation" class="form-label">Backup Location</label>
+                <input type="text" class="form-control" id="backupLocation" name="backup_location" 
+                       value="/backups/skills-portal">
+            </div>
+            
+            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                <button class="btn btn-outline-primary" onclick="createBackup()">
+                    <i class="fas fa-save me-2"></i>Create Manual Backup
+                </button>
+                <button class="btn btn-outline-info" onclick="optimizeDatabase()">
+                    <i class="fas fa-broom me-2"></i>Optimize Database
+                </button>
+                <button class="btn btn-outline-warning" onclick="clearCache()">
+                    <i class="fas fa-broom-ball me-2"></i>Clear Cache
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Danger Zone -->
+<div class="settings-section">
+    <div class="card border-danger">
+        <div class="card-header bg-danger text-white">
+            <h5 class="card-title mb-0">
+                <i class="fas fa-exclamation-triangle me-2"></i>Danger Zone
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="alert alert-warning">
+                <h6 class="alert-heading">Warning</h6>
+                <p class="mb-0">These actions are irreversible and may affect system functionality. Proceed with caution.</p>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-4">
+                    <button class="btn btn-outline-danger w-100 mb-2" onclick="purgeInactiveUsers()">
+                        <i class="fas fa-user-slash me-2"></i>Purge Inactive Users
+                    </button>
+                </div>
+                <div class="col-md-4">
+                    <button class="btn btn-outline-danger w-100 mb-2" onclick="clearApplicationData()">
+                        <i class="fas fa-file-alt me-2"></i>Clear Application Data
+                    </button>
+                </div>
+                <div class="col-md-4">
+                    <button class="btn btn-outline-danger w-100 mb-2" onclick="resetSystem()">
+                        <i class="fas fa-bomb me-2"></i>Reset System
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function saveAllSettings() {
+    // Collect all settings from the form
+    const settings = {
+        general: {
+            site_name: document.getElementById('siteName').value,
+            site_email: document.getElementById('siteEmail').value,
+            site_url: document.getElementById('siteUrl').value,
+            timezone: document.getElementById('timezone').value,
+            site_description: document.getElementById('siteDescription').value,
+            maintenance_mode: document.getElementById('maintenanceMode').checked
+        },
+        registration: {
+            registration_method: document.getElementById('registrationMethod').value,
+            min_age: document.getElementById('minAge').value,
+            email_verification: document.getElementById('emailVerification').checked,
+            auto_approve: document.getElementById('autoApprove').checked,
+            allow_multiple_applications: document.getElementById('allowMultipleApplications').checked
+        },
+        email: {
+            smtp_host: document.getElementById('smtpHost').value,
+            smtp_port: document.getElementById('smtpPort').value,
+            smtp_username: document.getElementById('smtpUsername').value,
+            smtp_password: document.getElementById('smtpPassword').value,
+            smtp_use_tls: document.getElementById('smtpUseTLS').checked,
+            email_templates: document.getElementById('emailTemplates').value
+        },
+        files: {
+            max_file_size: document.getElementById('maxFileSize').value,
+            allowed_file_types: document.getElementById('allowedFileTypes').value,
+            upload_path: document.getElementById('uploadPath').value,
+            scan_uploads: document.getElementById('scanUploads').checked
+        },
+        security: {
+            session_timeout: document.getElementById('sessionTimeout').value,
+            max_login_attempts: document.getElementById('maxLoginAttempts').value,
+            enable_2fa: document.getElementById('enable2FA').checked,
+            password_policy: document.getElementById('passwordPolicy').checked,
+            ip_whitelist: document.getElementById('ipWhitelist').checked
+        },
+        backup: {
+            backup_frequency: document.getElementById('backupFrequency').value,
+            backup_retention: document.getElementById('backupRetention').value,
+            backup_location: document.getElementById('backupLocation').value
+        }
+    };
+    
+    fetch('/admin/api/settings', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(settings)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Settings saved successfully!');
+        } else {
+            alert('Error saving settings: ' + data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error saving settings. Please try again.');
+    });
+}
+
+function resetToDefaults() {
+    if (confirm('Are you sure you want to reset all settings to their default values? This action cannot be undone.')) {
+        fetch('/admin/api/settings/reset', {
+            method: 'POST'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Settings reset to defaults successfully!');
+                window.location.reload();
+            } else {
+                alert('Error resetting settings: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error resetting settings. Please try again.');
+        });
+    }
+}
+
+function createBackup() {
+    if (confirm('Create a manual backup of the system? This may take a few minutes.')) {
+        fetch('/admin/api/backup/create', {
+            method: 'POST'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Backup created successfully!');
+            } else {
+                alert('Error creating backup: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error creating backup. Please try again.');
+        });
+    }
+}
+
+function optimizeDatabase() {
+    if (confirm('Optimize database tables? This may improve performance.')) {
+        fetch('/admin/api/database/optimize', {
+            method: 'POST'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Database optimized successfully!');
+            } else {
+                alert('Error optimizing database: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error optimizing database. Please try again.');
+        });
+    }
+}
+
+function clearCache() {
+    if (confirm('Clear system cache? This may temporarily affect performance.')) {
+        fetch('/admin/api/cache/clear', {
+            method: 'POST'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Cache cleared successfully!');
+            } else {
+                alert('Error clearing cache: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error clearing cache. Please try again.');
+        });
+    }
+}
+
+// Danger zone functions
+function purgeInactiveUsers() {
+    const days = prompt('Delete users inactive for how many days?', '365');
+    if (days && confirm(`This will permanently delete all users inactive for ${days} days. This action cannot be undone.`)) {
+        fetch('/admin/api/users/purge', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ days: parseInt(days) })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert(`Successfully purged ${data.deleted_count} inactive users!`);
+            } else {
+                alert('Error purging inactive users: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error purging inactive users. Please try again.');
+        });
+    }
+}
+
+function clearApplicationData() {
+    if (confirm('This will permanently delete all program application data. This action cannot be undone.')) {
+        fetch('/admin/api/applications/clear', {
+            method: 'POST'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Application data cleared successfully!');
+            } else {
+                alert('Error clearing application data: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error clearing application data. Please try again.');
+        });
+    }
+}
+
+function resetSystem() {
+    if (confirm('WARNING: This will reset the entire system to factory defaults. ALL DATA WILL BE LOST. This action cannot be undone.')) {
+        const confirmation = prompt('Type "RESET" to confirm system reset:');
+        if (confirmation === 'RESET') {
+            fetch('/admin/api/system/reset', {
+                method: 'POST'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('System reset successfully! You will be logged out.');
+                    window.location.href = '/logout';
+                } else {
+                    alert('Error resetting system: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error resetting system. Please try again.');
+            });
+        }
+    }
+}
+</script>
+{% endblock %}

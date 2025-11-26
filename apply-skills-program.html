@@ -1,0 +1,237 @@
+{% extends "layout.html" %}
+
+{% block title %}Apply for {{ program.name }} - ELIDZ Skills Development Portal{% endblock %}
+
+{% block extra_css %}
+<style>
+    .application-hero {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 60px 0;
+    }
+    .program-summary {
+        background: white;
+        border-radius: 10px;
+        padding: 2rem;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        margin-top: -50px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="application-hero">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8 mx-auto text-center">
+                <h1 class="display-5 fw-bold mb-4">Apply for Skills Program</h1>
+                <p class="lead">Complete your application for the {{ program.name }}</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Program Summary -->
+<section class="py-4">
+    <div class="container">
+        <div class="program-summary">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h3 class="mb-2">{{ program.name }}</h3>
+                    <p class="text-muted mb-2">{{ program.description }}</p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <span class="badge bg-primary">{{ program.category }}</span>
+                        <span class="badge bg-secondary">{{ program.duration }}</span>
+                        <span class="badge bg-success">Certificate Provided</span>
+                    </div>
+                </div>
+                <div class="col-md-4 text-md-end">
+                    <div class="mt-3 mt-md-0">
+                        <a href="/skills-programs" class="btn btn-outline-primary me-2">
+                            <i class="fas fa-arrow-left me-1"></i>Back to Programs
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Application Form -->
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-body">
+                        <form method="POST" action="/apply-skills-program/{{ program.id }}" enctype="multipart/form-data" class="needs-validation" novalidate>
+                            <!-- Personal Information Review -->
+                            <div class="mb-4">
+                                <h5 class="card-title mb-3">
+                                    <i class="fas fa-user me-2 text-primary"></i>Personal Information
+                                </h5>
+                                <div class="alert alert-info">
+                                    <small>
+                                        <i class="fas fa-info-circle me-1"></i>
+                                        Your profile information will be used for this application. 
+                                        <a href="/edit-profile" class="alert-link">Update your profile</a> if needed.
+                                    </small>
+                                </div>
+                                <div class="row small">
+                                    <div class="col-md-6">
+                                        <strong>Name:</strong> {{ user.name }} {{ user.surname }}<br>
+                                        <strong>Email:</strong> {{ user.email }}<br>
+                                        <strong>Location:</strong> {{ user.location or 'Not specified' }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <strong>Employment Status:</strong> {{ user.employment_status or 'Not specified' }}<br>
+                                        <strong>Qualifications:</strong> {{ (user.qualifications or 'Not specified')[:50] }}{% if user.qualifications and user.qualifications|length > 50 %}...{% endif %}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Application Questions -->
+                            <div class="mb-4">
+                                <h5 class="card-title mb-3">
+                                    <i class="fas fa-question-circle me-2 text-primary"></i>Application Questions
+                                </h5>
+                                
+                                <div class="mb-3">
+                                    <label for="motivation" class="form-label">
+                                        Why are you interested in this skills program? *
+                                    </label>
+                                    <textarea class="form-control" id="motivation" name="motivation" 
+                                              rows="4" required data-max-length="1000"
+                                              placeholder="Please explain your interest in this program and how it aligns with your career goals..."></textarea>
+                                    <div class="invalid-feedback">Please provide your motivation for applying.</div>
+                                    <div class="form-text">Be specific about your goals and how this program will help you achieve them.</div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="experience" class="form-label">
+                                        Relevant Experience or Background
+                                    </label>
+                                    <textarea class="form-control" id="experience" name="experience" 
+                                              rows="3" data-max-length="500"
+                                              placeholder="Describe any relevant experience, skills, or background that makes you a good candidate..."></textarea>
+                                    <div class="form-text">This could include previous training, work experience, or personal projects.</div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="expectations" class="form-label">
+                                        What do you hope to achieve from this program? *
+                                    </label>
+                                    <textarea class="form-control" id="expectations" name="expectations" 
+                                              rows="3" required data-max-length="500"
+                                              placeholder="Describe your learning objectives and career expectations..."></textarea>
+                                    <div class="invalid-feedback">Please describe what you hope to achieve.</div>
+                                </div>
+                            </div>
+
+                            <!-- Document Upload -->
+                            <div class="mb-4">
+                                <h5 class="card-title mb-3">
+                                    <i class="fas fa-file-upload me-2 text-primary"></i>Supporting Documents
+                                </h5>
+                                
+                                <div class="alert alert-warning">
+                                    <small>
+                                        <i class="fas fa-exclamation-triangle me-1"></i>
+                                        Supported formats: PDF, DOC, DOCX, JPG, PNG (Max 16MB per file)
+                                    </small>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="id_document" class="form-label">ID Document *</label>
+                                    <input type="file" class="form-control" id="id_document" name="id_document" 
+                                           accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" required>
+                                    <div class="invalid-feedback">Please upload a copy of your ID document.</div>
+                                    <div class="form-text">Upload a clear copy of your ID document, passport, or driver's license.</div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="qualifications_doc" class="form-label">Qualifications Certificates</label>
+                                    <input type="file" class="form-control" id="qualifications_doc" name="qualifications_doc" 
+                                           accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
+                                    <div class="form-text">Upload copies of your educational certificates or transcripts.</div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="resume" class="form-label">Resume/CV</label>
+                                    <input type="file" class="form-control" id="resume" name="resume" 
+                                           accept=".pdf,.doc,.docx">
+                                    <div class="form-text">Upload your current resume or curriculum vitae.</div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="other_documents" class="form-label">Other Supporting Documents</label>
+                                    <input type="file" class="form-control" id="other_documents" name="other_documents" 
+                                           accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" multiple>
+                                    <div class="form-text">You can upload multiple additional documents if needed.</div>
+                                </div>
+                            </div>
+
+                            <!-- Declaration -->
+                            <div class="mb-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="declaration" name="declaration" required>
+                                    <label class="form-check-label" for="declaration">
+                                        I declare that the information provided in this application is true and correct to the best of my knowledge. *
+                                    </label>
+                                    <div class="invalid-feedback">You must agree to the declaration.</div>
+                                </div>
+                            </div>
+
+                            <!-- Form Actions -->
+                            <div class="d-flex justify-content-between">
+                                <a href="/skills-programs" class="btn btn-outline-secondary">Cancel</a>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-paper-plane me-2"></i>Submit Application
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Application Process Info -->
+                <div class="card mt-4">
+                    <div class="card-body">
+                        <h6 class="card-title">
+                            <i class="fas fa-info-circle me-2 text-primary"></i>Application Process
+                        </h6>
+                        <div class="row text-center">
+                            <div class="col-md-3">
+                                <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-2" 
+                                     style="width: 40px; height: 40px;">1</div>
+                                <small class="d-block">Submit Application</small>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="bg-light text-muted rounded-circle d-inline-flex align-items-center justify-content-center mb-2" 
+                                     style="width: 40px; height: 40px;">2</div>
+                                <small class="d-block">Application Review</small>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="bg-light text-muted rounded-circle d-inline-flex align-items-center justify-content-center mb-2" 
+                                     style="width: 40px; height: 40px;">3</div>
+                                <small class="d-block">Selection Process</small>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="bg-light text-muted rounded-circle d-inline-flex align-items-center justify-content-center mb-2" 
+                                     style="width: 40px; height: 40px;">4</div>
+                                <small class="d-block">Final Decision</small>
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <small class="text-muted">
+                                You will be notified via email about the status of your application. 
+                                The selection process typically takes 2-3 weeks.
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

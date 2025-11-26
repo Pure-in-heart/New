@@ -1,0 +1,426 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}Reports & Analytics - Admin Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+    .report-card {
+        border: none;
+        border-radius: 10px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        transition: transform 0.2s ease;
+    }
+    .report-card:hover {
+        transform: translateY(-2px);
+    }
+    .filter-section {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3">Reports & Analytics</h1>
+    <div class="btn-group">
+        <button class="btn btn-outline-primary" onclick="exportReport('csv')">
+            <i class="fas fa-download me-2"></i>Export CSV
+        </button>
+        <button class="btn btn-outline-danger" onclick="exportReport('pdf')">
+            <i class="fas fa-file-pdf me-2"></i>Export PDF
+        </button>
+        <button class="btn btn-outline-secondary" onclick="window.print()">
+            <i class="fas fa-print me-2"></i>Print
+        </button>
+    </div>
+</div>
+
+<!-- Report Type Selection -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title mb-3">Select Report Type</h5>
+                <div class="btn-group" role="group">
+                    <a href="/admin/reports?type=demographic" 
+                       class="btn {% if report_type == 'demographic' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                        <i class="fas fa-users me-2"></i>Demographic
+                    </a>
+                    <a href="/admin/reports?type=login_activity" 
+                       class="btn {% if report_type == 'login_activity' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                        <i class="fas fa-sign-in-alt me-2"></i>Login Activity
+                    </a>
+                    <a href="/admin/reports?type=skills_applications" 
+                       class="btn {% if report_type == 'skills_applications' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                        <i class="fas fa-file-alt me-2"></i>Program Applications
+                    </a>
+                    <a href="/admin/reports?type=user_registration" 
+                       class="btn {% if report_type == 'user_registration' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                        <i class="fas fa-chart-line me-2"></i>Registration Trends
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Report Filters -->
+<div class="filter-section">
+    <form id="reportFilters" class="row g-3">
+        <div class="col-md-3">
+            <label for="startDate" class="form-label">Start Date</label>
+            <input type="date" class="form-control" id="startDate" name="start_date" 
+                   value="{{ request.args.get('start_date', '') }}">
+        </div>
+        <div class="col-md-3">
+            <label for="endDate" class="form-label">End Date</label>
+            <input type="date" class="form-control" id="endDate" name="end_date"
+                   value="{{ request.args.get('end_date', '') }}">
+        </div>
+        <div class="col-md-3">
+            <label for="location" class="form-label">Location</label>
+            <select class="form-select" id="location" name="location">
+                <option value="">All Locations</option>
+                <option value="East London" {{ 'selected' if request.args.get('location') == 'East London' }}>East London</option>
+                <option value="Buffalo City" {{ 'selected' if request.args.get('location') == 'Buffalo City' }}>Buffalo City</option>
+                <option value="Other" {{ 'selected' if request.args.get('location') == 'Other' }}>Other</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label for="employment_status" class="form-label">Employment Status</label>
+            <select class="form-select" id="employment_status" name="employment_status">
+                <option value="">All Statuses</option>
+                <option value="Employed" {{ 'selected' if request.args.get('employment_status') == 'Employed' }}>Employed</option>
+                <option value="Unemployed" {{ 'selected' if request.args.get('employment_status') == 'Unemployed' }}>Unemployed</option>
+                <option value="Student" {{ 'selected' if request.args.get('employment_status') == 'Student' }}>Student</option>
+                <option value="Self-Employed" {{ 'selected' if request.args.get('employment_status') == 'Self-Employed' }}>Self-Employed</option>
+            </select>
+        </div>
+        <div class="col-12">
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-filter me-2"></i>Apply Filters
+            </button>
+            <a href="/admin/reports?type={{ report_type }}" class="btn btn-outline-secondary">
+                <i class="fas fa-times me-2"></i>Clear Filters
+            </a>
+        </div>
+    </form>
+</div>
+
+<!-- Report Summary -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card report-card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Total Records</h6>
+                        <h3 class="mb-0">{{ data|length }}</h3>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-database fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card report-card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Date Range</h6>
+                        <h6 class="mb-0">{{ request.args.get('start_date', 'All Time') }} to {{ request.args.get('end_date', 'Present') }}</h6>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-calendar fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card report-card bg-warning text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Report Type</h6>
+                        <h6 class="mb-0 text-capitalize">{{ report_type.replace('_', ' ') }}</h6>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-chart-bar fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card report-card bg-info text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Generated</h6>
+                        <h6 class="mb-0">{{ now.strftime('%Y-%m-%d %H:%M') }}</h6>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-clock fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Report Data -->
+<div class="card">
+    <div class="card-header">
+        <h5 class="card-title mb-0">
+            <i class="fas fa-table me-2"></i>
+            {{ report_type.replace('_', ' ').title() }} Report
+        </h5>
+    </div>
+    <div class="card-body">
+        {% if data %}
+        <div class="table-responsive" id="reportResults">
+            <table class="table table-striped table-hover">
+                <thead>
+                    <tr>
+                        {% if report_type == 'demographic' %}
+                        <th data-sort="location" data-sort-direction="asc">Location</th>
+                        <th data-sort="gender" data-sort-direction="asc">Gender</th>
+                        <th data-sort="age" data-sort-direction="asc">Age Group</th>
+                        <th data-sort="employment_status" data-sort-direction="asc">Employment Status</th>
+                        <th data-sort="count" data-sort-direction="desc">User Count</th>
+                        {% elif report_type == 'login_activity' %}
+                        <th data-sort="name" data-sort-direction="asc">Name</th>
+                        <th data-sort="email" data-sort-direction="asc">Email</th>
+                        <th data-sort="last_login" data-sort-direction="desc">Last Login</th>
+                        <th>Days Since Login</th>
+                        {% elif report_type == 'skills_applications' %}
+                        <th data-sort="program_name" data-sort-direction="asc">Program Name</th>
+                        <th data-sort="application_count" data-sort-direction="desc">Applications</th>
+                        <th>Status Distribution</th>
+                        <th>Completion Rate</th>
+                        {% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in data %}
+                    <tr>
+                        {% if report_type == 'demographic' %}
+                        <td>{{ item.location or 'Not specified' }}</td>
+                        <td>{{ item.gender or 'Not specified' }}</td>
+                        <td>
+                            {% if item.age %}
+                                {% if item.age < 25 %}18-24
+                                {% elif item.age < 35 %}25-34
+                                {% elif item.age < 45 %}35-44
+                                {% elif item.age < 55 %}45-54
+                                {% else %}55+
+                                {% endif %}
+                            {% else %}
+                                Not specified
+                            {% endif %}
+                        </td>
+                        <td>{{ item.employment_status or 'Not specified' }}</td>
+                        <td><strong>{{ item.count }}</strong></td>
+                        {% elif report_type == 'login_activity' %}
+                        <td>{{ item.name }} {{ item.surname }}</td>
+                        <td>{{ item.email }}</td>
+                        <td>{{ item.last_login.strftime('%Y-%m-%d %H:%M') if item.last_login else 'Never' }}</td>
+                        <td>
+                            {% if item.last_login %}
+                                {% set days_since = (now - item.last_login).days %}
+                                <span class="badge {% if days_since < 7 %}bg-success{% elif days_since < 30 %}bg-warning{% else %}bg-danger{% endif %}">
+                                    {{ days_since }} days
+                                </span>
+                            {% else %}
+                                <span class="badge bg-secondary">Never</span>
+                            {% endif %}
+                        </td>
+                        {% elif report_type == 'skills_applications' %}
+                        <td>{{ item.program_name }}</td>
+                        <td><strong>{{ item.application_count }}</strong></td>
+                        <td>
+                            <div class="progress" style="height: 20px;">
+                                <div class="progress-bar bg-success" style="width: 60%">60% Approved</div>
+                                <div class="progress-bar bg-warning" style="width: 25%">25% Pending</div>
+                                <div class="progress-bar bg-danger" style="width: 15%">15% Rejected</div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge bg-success">85%</span>
+                        </td>
+                        {% endif %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+            <h5 class="text-muted">No Data Available</h5>
+            <p class="text-muted">No records found for the selected criteria.</p>
+            <a href="/admin/reports?type=demographic" class="btn btn-primary">View Default Report</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Charts Section -->
+{% if data and report_type == 'demographic' %}
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="card-title mb-0">Users by Location</h6>
+            </div>
+            <div class="card-body">
+                <canvas id="locationChart" height="250"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="card-title mb-0">Employment Status Distribution</h6>
+            </div>
+            <div class="card-body">
+                <canvas id="employmentChart" height="250"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Report Actions -->
+{% if data %}
+<div class="card mt-4">
+    <div class="card-body text-center">
+        <h6 class="card-title">Report Actions</h6>
+        <div class="btn-group" role="group">
+            <button class="btn btn-success" onclick="exportReport('csv')">
+                <i class="fas fa-file-csv me-2"></i>Export as CSV
+            </button>
+            <button class="btn btn-danger" onclick="exportReport('pdf')">
+                <i class="fas fa-file-pdf me-2"></i>Export as PDF
+            </button>
+            <button class="btn btn-info" onclick="printReport()">
+                <i class="fas fa-print me-2"></i>Print Report
+            </button>
+            <button class="btn btn-secondary" onclick="saveReport()">
+                <i class="fas fa-save me-2"></i>Save Report
+            </button>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Initialize charts for demographic report
+{% if data and report_type == 'demographic' %}
+const locationCtx = document.getElementById('locationChart').getContext('2d');
+const locationChart = new Chart(locationCtx, {
+    type: 'bar',
+    data: {
+        labels: ['East London', 'Buffalo City', 'Other', 'Not Specified'],
+        datasets: [{
+            label: 'Users by Location',
+            data: [45, 30, 15, 10],
+            backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0']
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                display: false
+            }
+        }
+    }
+});
+
+const employmentCtx = document.getElementById('employmentChart').getContext('2d');
+const employmentChart = new Chart(employmentCtx, {
+    type: 'doughnut',
+    data: {
+        labels: ['Employed', 'Unemployed', 'Student', 'Self-Employed', 'Other'],
+        datasets: [{
+            data: [35, 40, 15, 7, 3],
+            backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF']
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                position: 'right'
+            }
+        }
+    }
+});
+{% endif %}
+
+// Export functions
+function exportReport(format) {
+    const formData = new FormData(document.getElementById('reportFilters'));
+    formData.append('export_format', format);
+    formData.append('report_type', '{{ report_type }}');
+    
+    fetch('/admin/api/export-report', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.blob())
+    .then(blob => {
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `{{ report_type }}_report_${new Date().toISOString().split('T')[0]}.${format}`;
+        document.body.appendChild(a);
+        a.click();
+        window.URL.revokeObjectURL(url);
+        document.body.removeChild(a);
+    })
+    .catch(error => {
+        console.error('Export error:', error);
+        alert('Error exporting report. Please try again.');
+    });
+}
+
+function printReport() {
+    window.print();
+}
+
+function saveReport() {
+    // Save report configuration to database
+    const formData = new FormData(document.getElementById('reportFilters'));
+    formData.append('report_type', '{{ report_type }}');
+    formData.append('report_name', '{{ report_type.replace('_', ' ').title() }} Report');
+    
+    fetch('/admin/api/save-report', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Report configuration saved successfully!');
+        } else {
+            alert('Error saving report: ' + data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Save error:', error);
+        alert('Error saving report. Please try again.');
+    });
+}
+</script>
+{% endblock %}

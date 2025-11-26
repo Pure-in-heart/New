@@ -1,0 +1,229 @@
+{% extends "layout.html" %}
+
+{% block title %}Contact Us - ELIDZ Skills Development Portal{% endblock %}
+
+{% block extra_css %}
+<style>
+    .contact-hero {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 80px 0;
+    }
+    .contact-card {
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+    .contact-info {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 15px;
+        padding: 2rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="contact-hero">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8 mx-auto text-center">
+                <h1 class="display-5 fw-bold mb-4">Get In Touch</h1>
+                <p class="lead">We're here to help you with your skills development journey</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Contact Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="row g-5">
+            <!-- Contact Form -->
+            <div class="col-lg-8">
+                <div class="card contact-card">
+                    <div class="card-body p-5">
+                        <h3 class="card-title mb-4">Send us a Message</h3>
+                        <p class="text-muted mb-4">Have questions about our skills programs? Need assistance with your application? We're here to help!</p>
+
+                        <form method="POST" action="/contact" class="needs-validation" novalidate>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="name" class="form-label">Full Name *</label>
+                                    <input type="text" class="form-control" id="name" name="name" required
+                                           value="{{ session.name if session.loggedin }}">
+                                    <div class="invalid-feedback">Please provide your full name.</div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="email" class="form-label">Email Address *</label>
+                                    <input type="email" class="form-control" id="email" name="email" required
+                                           value="{{ session.email if session.loggedin }}">
+                                    <div class="invalid-feedback">Please provide a valid email address.</div>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="subject" class="form-label">Subject *</label>
+                                <select class="form-select" id="subject" name="subject" required>
+                                    <option value="">Select a subject</option>
+                                    <option value="Program Information">Program Information</option>
+                                    <option value="Application Support">Application Support</option>
+                                    <option value="Technical Support">Technical Support</option>
+                                    <option value="Partnership Inquiry">Partnership Inquiry</option>
+                                    <option value="General Inquiry">General Inquiry</option>
+                                    <option value="Feedback">Feedback</option>
+                                    <option value="Complaint">Complaint</option>
+                                </select>
+                                <div class="invalid-feedback">Please select a subject.</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="message" class="form-label">Message *</label>
+                                <textarea class="form-control" id="message" name="message" rows="6" required
+                                          placeholder="Please provide detailed information about your inquiry..."
+                                          data-max-length="2000"></textarea>
+                                <div class="invalid-feedback">Please provide your message.</div>
+                                <div class="form-text">Maximum 2000 characters</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="newsletter" name="newsletter">
+                                    <label class="form-check-label" for="newsletter">
+                                        Subscribe to our newsletter for updates on new programs and opportunities
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="fas fa-paper-plane me-2"></i>Send Message
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contact Information -->
+            <div class="col-lg-4">
+                <div class="contact-info h-100">
+                    <h3 class="text-white mb-4">Contact Information</h3>
+                    
+                    <div class="mb-4">
+                        <div class="d-flex align-items-start mb-3">
+                            <i class="fas fa-map-marker-alt fa-lg me-3 mt-1"></i>
+                            <div>
+                                <h6 class="text-white mb-1">Address</h6>
+                                <p class="mb-0">ELIDZ Skills Development Centre<br>East London Industrial Development Zone<br>East London, 5200<br>South Africa</p>
+                            </div>
+                        </div>
+
+                        <div class="d-flex align-items-start mb-3">
+                            <i class="fas fa-phone fa-lg me-3 mt-1"></i>
+                            <div>
+                                <h6 class="text-white mb-1">Phone</h6>
+                                <p class="mb-0">+27 41 123 4567<br>+27 41 123 4568</p>
+                            </div>
+                        </div>
+
+                        <div class="d-flex align-items-start mb-3">
+                            <i class="fas fa-envelope fa-lg me-3 mt-1"></i>
+                            <div>
+                                <h6 class="text-white mb-1">Email</h6>
+                                <p class="mb-0">
+                                    <a href="mailto:info@elidz-skills.co.za" class="text-white">info@elidz-skills.co.za</a><br>
+                                    <a href="mailto:support@elidz-skills.co.za" class="text-white">support@elidz-skills.co.za</a>
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="d-flex align-items-start mb-3">
+                            <i class="fas fa-clock fa-lg me-3 mt-1"></i>
+                            <div>
+                                <h6 class="text-white mb-1">Operating Hours</h6>
+                                <p class="mb-0">
+                                    Monday - Friday: 8:00 AM - 5:00 PM<br>
+                                    Saturday: 9:00 AM - 1:00 PM<br>
+                                    Sunday: Closed
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <h6 class="text-white mb-3">Follow Us</h6>
+                        <div class="d-flex gap-3">
+                            <a href="#" class="text-white">
+                                <i class="fab fa-facebook fa-2x"></i>
+                            </a>
+                            <a href="#" class="text-white">
+                                <i class="fab fa-twitter fa-2x"></i>
+                            </a>
+                            <a href="#" class="text-white">
+                                <i class="fab fa-linkedin fa-2x"></i>
+                            </a>
+                            <a href="#" class="text-white">
+                                <i class="fab fa-instagram fa-2x"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FAQ Quick Links -->
+                <div class="card mt-4">
+                    <div class="card-body">
+                        <h6 class="card-title">
+                            <i class="fas fa-question-circle me-2 text-primary"></i>Quick Help
+                        </h6>
+                        <div class="list-group list-group-flush">
+                            <a href="/skills-programs" class="list-group-item list-group-item-action">
+                                <i class="fas fa-graduation-cap me-2 text-primary"></i>
+                                Browse Skills Programs
+                            </a>
+                            <a href="/register" class="list-group-item list-group-item-action">
+                                <i class="fas fa-user-plus me-2 text-primary"></i>
+                                Create an Account
+                            </a>
+                            <a href="/login" class="list-group-item list-group-item-action">
+                                <i class="fas fa-sign-in-alt me-2 text-primary"></i>
+                                Login Help
+                            </a>
+                            <a href="/news" class="list-group-item list-group-item-action">
+                                <i class="fas fa-newspaper me-2 text-primary"></i>
+                                Latest News & Updates
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Map Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body p-0">
+                        <div class="embed-responsive embed-responsive-21by9">
+                            <iframe 
+                                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3310.715312499999!2d25.588315315212!3d-33.915543780644!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x1e7ad4e6c1b2b0a1%3A0x1a3b3b3b3b3b3b3b!2sEast%20London%20Industrial%20Development%20Zone!5e0!3m2!1sen!2sza!4v1234567890123!5m2!1sen!2sza" 
+                                width="100%" 
+                                height="400" 
+                                style="border:0;" 
+                                allowfullscreen="" 
+                                loading="lazy"
+                                referrerpolicy="no-referrer-when-downgrade">
+                            </iframe>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,501 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}Application Management - Admin Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+    .application-card {
+        border: none;
+        border-radius: 10px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        transition: transform 0.2s ease;
+    }
+    .application-card:hover {
+        transform: translateY(-2px);
+    }
+    .applicant-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: bold;
+    }
+    .status-badge {
+        font-size: 0.75rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3">Application Management</h1>
+    <div class="btn-group">
+        <button class="btn btn-outline-primary" onclick="exportApplications()">
+            <i class="fas fa-download me-2"></i>Export Applications
+        </button>
+    </div>
+</div>
+
+<!-- Application Statistics -->
+<div class="row mb-4">
+    <div class="col-xl-3 col-md-6">
+        <div class="card stats-card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Total Applications</h6>
+                        <h2 class="mb-0">{{ applications|length }}</h2>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-file-alt fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card stats-card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Approved</h6>
+                        <h2 class="mb-0">{{ approved_count }}</h2>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-check-circle fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card stats-card bg-warning text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Pending Review</h6>
+                        <h2 class="mb-0">{{ pending_count }}</h2>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-clock fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card stats-card bg-danger text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Rejected</h6>
+                        <h2 class="mb-0">{{ rejected_count }}</h2>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-times-circle fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filters and Search -->
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-3">
+                <label for="searchApplications" class="form-label">Search</label>
+                <input type="text" class="form-control" id="searchApplications" placeholder="Search by name, email...">
+            </div>
+            <div class="col-md-2">
+                <label for="filterStatus" class="form-label">Status</label>
+                <select class="form-select" id="filterStatus">
+                    <option value="">All Statuses</option>
+                    <option value="Pending">Pending</option>
+                    <option value="Under Review">Under Review</option>
+                    <option value="Approved">Approved</option>
+                    <option value="Rejected">Rejected</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label for="filterProgram" class="form-label">Program</label>
+                <select class="form-select" id="filterProgram">
+                    <option value="">All Programs</option>
+                    {% for program in programs %}
+                    <option value="{{ program.id }}">{{ program.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label for="filterDate" class="form-label">Date Range</label>
+                <select class="form-select" id="filterDate">
+                    <option value="">All Time</option>
+                    <option value="today">Today</option>
+                    <option value="week">This Week</option>
+                    <option value="month">This Month</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Actions</label>
+                <div class="d-grid gap-2">
+                    <button class="btn btn-outline-primary" onclick="applyFilters()">
+                        <i class="fas fa-filter me-2"></i>Apply Filters
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Applications Table -->
+<div class="card">
+    <div class="card-header">
+        <h5 class="card-title mb-0">
+            <i class="fas fa-file-alt me-2"></i>
+            Applications ({{ applications|length }})
+        </h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped table-hover" id="applicationsTable">
+                <thead>
+                    <tr>
+                        <th>Applicant</th>
+                        <th>Program</th>
+                        <th>Applied Date</th>
+                        <th>Status</th>
+                        <th>Documents</th>
+                        <th>Last Updated</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for application in applications %}
+                    <tr data-application-id="{{ application.id }}">
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="applicant-avatar me-3">
+                                    {{ application.user_name[0] }}{{ application.user_surname[0] }}
+                                </div>
+                                <div>
+                                    <strong>{{ application.user_name }} {{ application.user_surname }}</strong>
+                                    <br>
+                                    <small class="text-muted">{{ application.user_email }}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <strong>{{ application.program_name }}</strong>
+                            <br>
+                            <small class="text-muted">{{ application.program_category }}</small>
+                        </td>
+                        <td>
+                            <small>
+                                {{ application.applied_at.strftime('%Y-%m-%d') }}<br>
+                                <span class="text-muted">{{ application.applied_at.strftime('%H:%M') }}</span>
+                            </small>
+                        </td>
+                        <td>
+                            <span class="badge status-badge 
+                                {% if application.status == 'Approved' %}bg-success
+                                {% elif application.status == 'Rejected' %}bg-danger
+                                {% elif application.status == 'Under Review' %}bg-warning
+                                {% else %}bg-secondary{% endif %}">
+                                {{ application.status }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if application.documents %}
+                            <span class="badge bg-info">{{ application.documents|length }} files</span>
+                            {% else %}
+                            <span class="text-muted">No documents</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if application.reviewed_at %}
+                            <small>
+                                {{ application.reviewed_at.strftime('%Y-%m-%d') }}<br>
+                                <span class="text-muted">{{ application.reviewed_at.strftime('%H:%M') }}</span>
+                            </small>
+                            {% else %}
+                            <span class="text-muted">Not reviewed</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <button class="btn btn-outline-primary" 
+                                        onclick="viewApplication({{ application.id }})"
+                                        data-bs-toggle="tooltip" title="View Details">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="btn btn-outline-warning"
+                                        onclick="reviewApplication({{ application.id }})"
+                                        data-bs-toggle="tooltip" title="Review Application">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn btn-outline-info"
+                                        onclick="contactApplicant({{ application.user_id }})"
+                                        data-bs-toggle="tooltip" title="Contact Applicant">
+                                    <i class="fas fa-envelope"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        {% if applications|length > 10 %}
+        <nav aria-label="Application pagination">
+            <ul class="pagination justify-content-center mt-4">
+                <li class="page-item disabled">
+                    <a class="page-link" href="#" tabindex="-1">Previous</a>
+                </li>
+                <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                <li class="page-item"><a class="page-link" href="#">2</a></li>
+                <li class="page-item"><a class="page-link" href="#">3</a></li>
+                <li class="page-item">
+                    <a class="page-link" href="#">Next</a>
+                </li>
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Bulk Actions -->
+<div class="card mt-4">
+    <div class="card-body">
+        <h5 class="card-title mb-3">Bulk Actions</h5>
+        <div class="row">
+            <div class="col-md-4">
+                <select class="form-select" id="bulkAction">
+                    <option value="">Choose Action...</option>
+                    <option value="approve">Approve Selected</option>
+                    <option value="reject">Reject Selected</option>
+                    <option value="review">Mark Under Review</option>
+                    <option value="export">Export Selected</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <button class="btn btn-primary" onclick="performBulkAction()">
+                    <i class="fas fa-play me-2"></i>Apply to Selected
+                </button>
+            </div>
+            <div class="col-md-4 text-end">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="selectAll">
+                    <label class="form-check-label" for="selectAll">
+                        Select All Applications
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Application management functions
+function applyFilters() {
+    const searchTerm = document.getElementById('searchApplications').value.toLowerCase();
+    const statusFilter = document.getElementById('filterStatus').value;
+    const programFilter = document.getElementById('filterProgram').value;
+    const dateFilter = document.getElementById('filterDate').value;
+    
+    const rows = document.querySelectorAll('#applicationsTable tbody tr');
+    
+    rows.forEach(row => {
+        const applicantName = row.cells[0].textContent.toLowerCase();
+        const programName = row.cells[1].textContent;
+        const status = row.cells[3].textContent;
+        const appliedDate = row.cells[2].textContent;
+        
+        const searchMatch = applicantName.includes(searchTerm);
+        const statusMatch = !statusFilter || status.includes(statusFilter);
+        const programMatch = !programFilter || programName.includes(programFilter);
+        const dateMatch = !dateFilter || checkDateFilter(appliedDate, dateFilter);
+        
+        row.style.display = (searchMatch && statusMatch && programMatch && dateMatch) ? '' : 'none';
+    });
+}
+
+function checkDateFilter(dateString, filter) {
+    const today = new Date();
+    const appliedDate = new Date(dateString.split('\n')[0]);
+    
+    switch(filter) {
+        case 'today':
+            return appliedDate.toDateString() === today.toDateString();
+        case 'week':
+            const weekAgo = new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000);
+            return appliedDate >= weekAgo;
+        case 'month':
+            const monthAgo = new Date(today.getFullYear(), today.getMonth() - 1, today.getDate());
+            return appliedDate >= monthAgo;
+        default:
+            return true;
+    }
+}
+
+function viewApplication(applicationId) {
+    window.location.href = `/admin/application-detail/${applicationId}`;
+}
+
+function reviewApplication(applicationId) {
+    window.location.href = `/admin/applications/review/${applicationId}`;
+}
+
+function contactApplicant(userId) {
+    const message = prompt('Enter your message to this applicant:');
+    if (message) {
+        fetch(`/admin/api/users/${userId}/message`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ message: message })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Message sent successfully!');
+            } else {
+                alert('Error sending message: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error sending message. Please try again.');
+        });
+    }
+}
+
+function exportApplications() {
+    const searchTerm = document.getElementById('searchApplications').value;
+    const statusFilter = document.getElementById('filterStatus').value;
+    const programFilter = document.getElementById('filterProgram').value;
+    const dateFilter = document.getElementById('filterDate').value;
+    
+    const params = new URLSearchParams({
+        search: searchTerm,
+        status: statusFilter,
+        program: programFilter,
+        date_range: dateFilter
+    });
+    
+    window.open(`/admin/api/export-applications?${params.toString()}`, '_blank');
+}
+
+function performBulkAction() {
+    const action = document.getElementById('bulkAction').value;
+    const selectedApplications = getSelectedApplications();
+    
+    if (!action) {
+        alert('Please select an action first.');
+        return;
+    }
+    
+    if (selectedApplications.length === 0) {
+        alert('Please select at least one application.');
+        return;
+    }
+    
+    if (action === 'export') {
+        exportSelectedApplications(selectedApplications);
+        return;
+    }
+    
+    if (confirm(`Are you sure you want to ${action} ${selectedApplications.length} application(s)?`)) {
+        fetch('/admin/api/applications/bulk-action', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                action: action,
+                application_ids: selectedApplications
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert(`Successfully ${action}d ${selectedApplications.length} application(s)!`);
+                window.location.reload();
+            } else {
+                alert('Error performing bulk action: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error performing bulk action. Please try again.');
+        });
+    }
+}
+
+function getSelectedApplications() {
+    const selected = [];
+    document.querySelectorAll('#applicationsTable tbody tr').forEach(row => {
+        const checkbox = row.querySelector('.application-checkbox');
+        if (checkbox && checkbox.checked) {
+            selected.push(row.getAttribute('data-application-id'));
+        }
+    });
+    return selected;
+}
+
+function exportSelectedApplications(applicationIds) {
+    const params = new URLSearchParams({
+        ids: applicationIds.join(',')
+    });
+    window.open(`/admin/api/export-applications?${params.toString()}`, '_blank');
+}
+
+// Initialize functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('searchApplications');
+    const statusFilter = document.getElementById('filterStatus');
+    const programFilter = document.getElementById('filterProgram');
+    const dateFilter = document.getElementById('filterDate');
+    const selectAll = document.getElementById('selectAll');
+    
+    searchInput.addEventListener('input', applyFilters);
+    statusFilter.addEventListener('change', applyFilters);
+    programFilter.addEventListener('change', applyFilters);
+    dateFilter.addEventListener('change', applyFilters);
+    
+    // Add checkboxes to table rows for bulk actions
+    const tableBody = document.querySelector('#applicationsTable tbody');
+    if (tableBody) {
+        tableBody.querySelectorAll('tr').forEach(row => {
+            const checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            checkbox.className = 'form-check-input application-checkbox me-2';
+            checkbox.style.marginLeft = '10px';
+            
+            const firstCell = row.cells[0];
+            firstCell.insertBefore(checkbox, firstCell.firstChild);
+        });
+    }
+    
+    // Select all functionality
+    if (selectAll) {
+        selectAll.addEventListener('change', function() {
+            const checkboxes = document.querySelectorAll('.application-checkbox');
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = this.checked;
+            });
+        });
+    }
+});
+</script>
+{% endblock %}
